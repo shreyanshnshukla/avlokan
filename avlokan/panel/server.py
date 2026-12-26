@@ -7,28 +7,35 @@ internet needs accounts first.
 from __future__ import annotations
 
 import json
+import threading
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .. import dispatch
 from ..config import AREAS, LAKES
+from ..landslide.places import EVENTS, HILLS
+from ..offices import offices
 from ..outlook import lake_outlook
 from ..places import lakes
 from . import alerts as rules
 from . import report as reports
-from .briefing import lake_briefing
+from .briefing import hills_briefing, lake_briefing, rain_briefing
 from .frames import import_before_after, read_index
 from .jobs import Busy, Jobs
-from .overlays import city_layers
+from .overlays import city_layers, hill_layers
 from .store import NEEDS_NOTE, NEXT, Refused, Store
 
 STATIC = Path(__file__).parent / "static"
+MOUNTAINS = "mountains"
+RAIN_EVERY_H = 3
 
 
 class Decision(BaseModel):
@@ -76,12 +83,16 @@ def report_frames(a: dict, frames: list[dict]) -> list[dict]:
     return before[:1] + [now]
 
 
-def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = None, version: str = "") -> FastAPI:
+def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = None, version: str = "", watch_rain: bool = False) -> FastAPI:
     jobs = jobs or Jobs(roots, cache.parent)
 
     @asynccontextmanager
     async def life(_):
+        leaving = threading.Event()
+        if watch_rain:
+            threading.Thread(target=keep_rain_fresh, args=(leaving,), daemon=True).start()
         yield
+        leaving.set()
         jobs.stop()  # closing the panel shouldn't leave a survey running unseen
 
     app = FastAPI(title="Avlokan", docs_url=None, redoc_url=None, openapi_url=None, lifespan=life)
@@ -93,6 +104,26 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
     def known_lakes():
         return lakes(roots[-1] / "lakes.json")  # read each time: a survey can correct it while the panel is open
 
+    def rain_now() -> dict | None:
+        p = roots[-1] / MOUNTAINS / "rain.json"
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+    def keep_rain_fresh(leaving):
+        """While the panel runs, read the forecast again every few hours. Only
+        once someone has asked for it the first time."""
+        from ..landslide.rain import update
+
+        while not leaving.wait(60):
+            r = rain_now()
+            if r and (datetime.now(timezone.utc) - datetime.fromisoformat(r["at"])).total_seconds() > RAIN_EVERY_H * 3600:
+                try:
+                    update(roots[-1] / MOUNTAINS, log=lambda m: None)
+                except Exception:  # offline: keep the last forecast, its time is on the page
+                    leaving.wait(900)
+
+    def hill_folder(key):
+        return next((r / key for r in roots if (r / key / "landslide" / "summary.json").exists()), None)
+
     def area_folder(key):
         return next((r / key for r in roots if any((r / key / s).exists() for s in ("construction", "flood", "encroachment"))),
                     None)
@@ -102,6 +133,11 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
         if key in mine:
             aoi, d = mine[key], lake_folder(roots, key)
             found = rules.lake_alerts(key, aoi.name, read_series(d / "water_timeseries.csv"), aoi.lat, aoi.lon) if d else []
+        elif key == MOUNTAINS:
+            return []
+        elif key in HILLS:
+            d = hill_folder(key)
+            found = rules.landslide_alerts(key, HILLS[key].name, d) if d else []
         else:
             aoi, d = AREAS[key], area_folder(key)
             found = (rules.encroachment_alerts(key, aoi.name, d) + rules.flood_alerts(key, aoi.name, d, aoi.lat, aoi.lon)
@@ -109,13 +145,16 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
         status = store.statuses()
         for a in found:
             a["status"] = status.get(a["id"], "new")
-        return sorted(found, key=lambda a: (a["past"], -a["year"], -a["severity"]))
+        return sorted(found, key=lambda a: (a["past"], -a["year"] if a["kind"] == "lake" else 0, -a["severity"]))
 
     def known(key: str):
-        if key not in known_lakes() and key not in AREAS:
+        if key not in known_lakes() and key not in AREAS and key not in HILLS and key != MOUNTAINS:
             raise HTTPException(404, "No such place.")
 
     def frames_for(key: str) -> list[dict]:
+        if key in HILLS:
+            d = hill_folder(key)
+            return read_index(d / "landslide" / "pictures") if d else []
         mine = known_lakes()
         d = lake_folder(roots, key) if key in mine else None
         if d is None:
@@ -140,11 +179,36 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
                 out.append({"key": key, "name": aoi.name, "kind": kind, "ready": ready, "checked": aoi.verified,
                             "extra": key not in LAKES and key not in AREAS,
                             "open": sum(not a["past"] and a["status"] in ("new", "checking") for a in found)})
+        for key, aoi in HILLS.items():
+            ready = hill_folder(key) is not None
+            found = site_alerts(key) if ready else []
+            out.append({"key": key, "name": aoi.name, "kind": "hills", "ready": ready, "checked": True, "extra": False,
+                        "open": sum(not a["past"] and a["status"] in ("new", "checking") for a in found)})
+        rain = rain_now()
+        out.append({"key": MOUNTAINS, "name": "Hill rain watch", "kind": MOUNTAINS, "ready": rain is not None, "checked": True,
+                    "extra": False, "open": sum(p["level"] == 2 for p in rain["places"]) if rain else 0})
         return out
 
     @app.get("/api/sites/{key}")
     def site(key: str):
         known(key)
+        if key == MOUNTAINS:
+            rain = rain_now()
+            return {"key": key, "name": "Hill rain watch", "kind": MOUNTAINS, "checked": True, "bounds": [[8, 72], [33.5, 95]],
+                    "alerts": [], "frames": [], "layers": [], "series": [], "ready": rain is not None, "outlook": None,
+                    "latest": None, "rain": rain, "briefing": rain_briefing(rain) if rain else None}
+        if key in HILLS:
+            x0, y0, x1, y1 = HILLS[key].bbox
+            d = hill_folder(key)
+            out = {"key": key, "name": HILLS[key].name, "kind": "hills", "checked": True, "bounds": [[y0, x0], [y1, x1]],
+                   "alerts": site_alerts(key), "frames": frames_for(key), "layers": [], "series": [], "ready": d is not None,
+                   "outlook": None, "latest": None, "briefing": None, "test": EVENTS[key].name if key in EVENTS else None}
+            if d:
+                s = json.loads((d / "landslide" / "summary.json").read_text(encoding="utf-8"))
+                out["layers"] = hill_layers(d, cache / key)
+                out["briefing"] = hills_briefing(s, pd.read_csv(d / "landslide" / "slides.csv"))
+                out["latest"] = s["runs"].get("latest", {}).get("after", [None, None])[1]
+            return out
         is_lake = key not in AREAS
         aoi = known_lakes()[key] if is_lake else AREAS[key]
         x0, y0, x1, y1 = aoi.bbox
@@ -188,7 +252,7 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
         a = find(alert_id)
         return a | {"history": store.history(alert_id), "next": NEXT[a["status"]], "needs_note": sorted(NEEDS_NOTE),
                     "finding": reports.finding(a), "basis": reports.basis(a), "limits": reports.LIMITS[a["kind"]],
-                    "department": reports.DEPARTMENT[a["kind"]], "ask": reports.ASK[a["kind"]]}
+                    "department": reports.DEPARTMENT[a["kind"]], "ask": reports.ASK[a["kind"]], "offices": offices(a["site"]), "send": letter(a)}
 
     def json_only(request: Request):
         # A page on another site can post forms here but can't send JSON
@@ -215,10 +279,13 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
     def survey_start(s: Survey):
         if s.site == "all":  # our own places; the others in the city are picked one by one
             wanted = [(k, "lake", v.name) for k, v in LAKES.items()] + [(k, "city", v.name) for k, v in AREAS.items()]
-            wanted.sort(key=lambda p: p[1] != "city")  # the city is the quickest to show something new
+            wanted.sort(key=lambda p: p[1] != "city")
+            # Rain takes a minute and the hills a few, so they go first.
+            wanted = [(MOUNTAINS, MOUNTAINS, "Hill rain watch")] + [(k, "hills", v.name) for k, v in HILLS.items()] + wanted
         else:
             known(s.site)
-            wanted = [(s.site, "city", AREAS[s.site].name) if s.site in AREAS
+            wanted = [(MOUNTAINS, MOUNTAINS, "Hill rain watch")] if s.site == MOUNTAINS else [
+                (s.site, "hills", HILLS[s.site].name)] if s.site in HILLS else [(s.site, "city", AREAS[s.site].name) if s.site in AREAS
                       else (s.site, "lake", known_lakes()[s.site].name)]
         try:
             return {"job": jobs.start(*wanted)}
@@ -238,11 +305,44 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
             raise HTTPException(409, str(e)) from None
         return alert(alert_id)
 
+    def report_page(a: dict) -> str:
+        if a["kind"] == "landslide":
+            folder, wanted = hill_folder(a["site"]) / "landslide" / "pictures", a["pictures"]
+            by = {f["date"]: f for f in frames_for(a["site"])}
+            mid = [(a["lat"] + a["foot"][0]) / 2, (a["lon"] + a["foot"][1]) / 2]
+            frames = [{"date": d, "src": dispatch.close_up(folder, by[d], *mid, a["length_m"] * .65 + 300, marks=i == 1)}
+                      for i, d in enumerate(wanted) if d in by]
+        else:
+            frames = report_frames(a, frames_for(a["site"]))
+        return reports.render(a, a["status"], store.history(a["id"]), frames, f"/files/{a['site']}/")
+
+    def letter(a: dict) -> dict:
+        """The message, ready to look over, or why it can't be sent."""
+        try:
+            dispatch.check(a)
+        except dispatch.NotReady as e:
+            return {"ready": False, "why": str(e)}
+        subject, body = dispatch.message(a, store.history(a["id"]), reports)
+        return {"ready": True, "subject": subject, "body": body}
+
     @app.get("/report/{alert_id}")
     def report(alert_id: str):
+        return HTMLResponse(report_page(find(alert_id)))
+
+    @app.get("/pack/{alert_id}.{kind}")
+    def pack(alert_id: str, kind: str, to: str = ""):
         a = find(alert_id)
-        frames = report_frames(a, frames_for(a["site"]))
-        return HTMLResponse(reports.render(a, a["status"], store.history(alert_id), frames, f"/files/{a['site']}/"))
+        try:
+            dispatch.check(a)
+        except dispatch.NotReady as e:
+            raise HTTPException(409, str(e)) from None
+        if kind not in ("zip", "eml") or len(to) > 200 or any(c in to for c in "\r\n"):
+            raise HTTPException(404)
+        page = dispatch.one_file(report_page(a), (STATIC / "report.css").read_text(encoding="utf-8"))
+        h = store.history(alert_id)
+        body = (dispatch.evidence(a, h, reports, page) if kind == "zip" else dispatch.email_file(a, h, reports, page, to))
+        return Response(body, media_type="application/zip" if kind == "zip" else "message/rfc822",
+                        headers={"Content-Disposition": f'attachment; filename="{alert_id}.{kind}"'})
 
     @app.get("/files/{key}/{name}")
     def file(key: str, name: str):
@@ -250,6 +350,11 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
         if "/" in name or "\\" in name or not name.endswith(".png"):
             raise HTTPException(404)
         d = lake_folder(roots, key) if key in known_lakes() else None
+        if key in HILLS and hill_folder(key):
+            d = hill_folder(key) / "landslide" / "pictures"
+            if (d / name).is_file():
+                return FileResponse(d / name, headers={"Cache-Control": "no-cache"})
+            d = None
         for folder in ([d / "timeline"] if d else []) + [cache / key]:
             if (folder / name).is_file():
                 return FileResponse(folder / name, headers={"Cache-Control": "no-cache"})

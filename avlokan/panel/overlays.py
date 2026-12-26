@@ -56,19 +56,44 @@ def year_colours(years) -> dict[int, tuple]:
     return {y: tuple(int(round(np.interp(p, range(len(ramp)), ramp[:, c]))) for c in range(3)) for y, p in zip(years, pos)}
 
 
-def city_layers(folder: Path, cache: Path) -> list[dict]:
-    """Every layer this place has results for, built once per result file."""
+def _cached(cache: Path, source: Path, name: str, make):
     from ..geo import load_layers
 
-    def cached(source: Path, name: str, make):
-        png, meta = cache / f"{name}.png", cache / f"{name}.json"
-        if meta.exists() and png.exists() and meta.stat().st_mtime >= source.stat().st_mtime:
-            return json.loads(meta.read_text(encoding="utf-8"))
-        grid, layers = load_layers(source)
-        rgba, info = make(layers)
-        info |= {"file": png.name, "bounds": to_web(rgba, grid, png)}
-        meta.write_text(json.dumps(info), encoding="utf-8")
-        return info
+    png, meta = cache / f"{name}.png", cache / f"{name}.json"
+    if meta.exists() and png.exists() and meta.stat().st_mtime >= source.stat().st_mtime:
+        return json.loads(meta.read_text(encoding="utf-8"))
+    grid, layers = load_layers(source)
+    rgba, info = make(layers)
+    info |= {"file": png.name, "bounds": to_web(rgba, grid, png)}
+    meta.write_text(json.dumps(info), encoding="utf-8")
+    return info
+
+
+def hill_layers(folder: Path, cache: Path) -> list[dict]:
+    src = folder / "landslide" / "slides.npz"
+    if not src.exists():
+        return []
+
+    def fresh(layers):
+        from scipy import ndimage
+
+        m = layers.get("latest_slides", np.zeros(layers["steep_above_homes"].shape)) > 0
+        ring = ndimage.binary_dilation(m, iterations=2) & ~ndimage.binary_dilation(m)  # an outline, so the ground stays visible
+        return (_paint(m.shape, [(ring, (255, 60, 45), 255)]),
+                {"id": "slides", "name": "Possible new landslides", "key": [{"label": "Around ground that lost its plants", "colour": [200, 55, 45]}]})
+
+    def steep(layers):
+        m = layers["steep_above_homes"].astype(bool)
+        return (_paint(m.shape, [(m, (242, 193, 78), 130)]),
+                {"id": "steep", "name": "Steep slopes above buildings",
+                 "key": [{"label": "25 degrees or more", "colour": [242, 193, 78]}]})
+    return [_cached(cache, src, "slides", fresh), _cached(cache, src, "steep", steep)]
+
+
+def city_layers(folder: Path, cache: Path) -> list[dict]:
+    """Every layer this place has results for, built once per result file."""
+    def cached(source, name, make):
+        return _cached(cache, source, name, make)
 
     out = []
     src = folder / "construction" / "construction.npz"

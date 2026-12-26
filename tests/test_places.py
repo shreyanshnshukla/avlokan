@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from avlokan import places
 from avlokan.config import DATA, LAKES
 from avlokan.geo import Grid
+from avlokan.landslide.places import HILLS
 from avlokan.panel.jobs import Jobs
 from avlokan.panel.server import create_app
 
@@ -103,20 +104,21 @@ def until(c, done, seconds=20):
 def test_one_failure_does_not_cost_the_rest_of_the_queue(tmp_path):
     c = client_with(tmp_path, lambda k: "raise SystemExit('No space left')" if k == "bilawali" else "print('ok')")
     j = c.post("/api/survey", json={"site": "all"}).json()["job"]
-    assert j["site"] == "indore" and [q["site"] for q in j["queue"]] == list(LAKES)
+    hills = ["mountains", *HILLS]
+    assert [j["site"]] + [q["site"] for q in j["queue"]] == [*hills, "indore", *LAKES]
     r = until(c, lambda j: j["status"] != "running")["results"]
-    assert {k: v["status"] for k, v in r.items()} == {"indore": "done", **{k: "done" for k in LAKES}, "bilawali": "failed"}
+    assert {k: v["status"] for k, v in r.items()} == {"indore": "done", **{k: "done" for k in hills}, **{k: "done" for k in LAKES}, "bilawali": "failed"}
     assert "disk is full" in r["bilawali"]["why"]
 
 
 def test_stop_ends_the_queue_and_continue_right_after_works(tmp_path):
-    c = client_with(tmp_path, lambda k: "import time; time.sleep(30)" if k == "indore" else "print('ok')")
+    c = client_with(tmp_path, lambda k: "import time; time.sleep(30)" if k == "mountains" else "print('ok')")
     c.post("/api/survey", json={"site": "all"})
     time.sleep(.3)
     c.post("/api/survey/stop", json={})
     assert c.post("/api/survey", json={"site": "sirpur"}).json()["job"]["site"] == "sirpur"
     j = until(c, lambda j: j["status"] != "running")
-    assert j["status"] == "done" and j["queue"] == [] and j["results"]["indore"]["status"] == "stopped"
+    assert j["status"] == "done" and j["queue"] == [] and j["results"]["mountains"]["status"] == "stopped"
 
 
 def test_found_lakes_are_offered_in_the_panel(tmp_path):

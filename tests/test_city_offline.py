@@ -121,6 +121,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr("avlokan.data.stac.open_catalog", lambda: FakeCatalog(items))
     monkeypatch.setitem(config.AREAS, "testville", AREA)
     monkeypatch.chdir(tmp_path)
+    items["make"] = item
     return items
 
 
@@ -220,3 +221,40 @@ def test_lake_survey_measures_like_the_original_and_only_fetches_new(world, monk
     dry = AOI("nolake", "No lake", 22.7030, 75.8060, 0.002)
     with pytest.raises(NoLakeHere):
         update_lake(dry, "o", "2025-01-01", "2025-12-31", log=logs.append)
+
+
+def test_landslide_run_proves_itself_first_then_looks_for_new_ones(world, monkeypatch):
+    from avlokan.landslide import places
+    from avlokan.panel.alerts import landslide_alerts
+
+    make, utc = world["make"], timezone.utc
+    yy, xx = np.mgrid[:H, :W]
+    dem = (1500 - xx * 5.0).astype("float32")                       # a 27 degree slope down to the east
+    world["cop-dem-glo-30"][:] = [make("dem2", datetime(2020, 1, 1, tzinfo=utc), {"data": dem})]
+    old, new = (slice(PAD + 60, PAD + 72), slice(PAD + 40, PAD + 110)), (slice(PAD + 150, PAD + 160), slice(PAD + 50, PAD + 100))
+    world["sentinel-2-l2a"].clear()
+    green = {"B02": 300, "B03": 600, "B04": 400, "B08": 3600, "B11": 1500}
+    soil = {"B02": 1000, "B03": 1300, "B04": 1800, "B08": 2200, "B11": 3000}
+    for when, scars in ((datetime(2023, 8, 10), []), (datetime(2023, 9, 4), []), (datetime(2024, 8, 12), [old]), (datetime(2024, 9, 8), [old]),
+                        (datetime(2025, 11, 5), [old]), (datetime(2025, 12, 1), [old]), (datetime(2026, 11, 6), [old, new]), (datetime(2026, 12, 2), [old, new])):
+        bands = {}
+        for k, v in green.items():
+            bands[k] = np.full((H, W), v + 1000, "uint16")
+            for m in scars:
+                bands[k][m] = soil[k] + 1000
+        world["sentinel-2-l2a"].append(make(f"h{when:%Y%m%d}", when.replace(hour=5, tzinfo=utc), bands | {"SCL": np.full((H, W), 4, "uint8")},
+                                            {"eo:cloud_cover": 5.0, "s2:processing_baseline": "05.11"}))
+    lon, lat = GRID.pixel_to_lonlat(66, 60)
+    monkeypatch.setitem(places.HILLS, "testhill", AOI("testhill", "Test hill", 22.70, 75.80, 0.01))
+    monkeypatch.setitem(places.EVENTS, "testhill", places.Event("2024-07-30", "Test slide", float(lat), float(lon), "https://example.org"))
+    assert run("p5_landslide", "--place", "testhill", "--today", "2026-12-27") == 0
+    s = json.loads(Path("outputs/testhill/landslide/summary.json").read_text())["runs"]
+    assert s["test"]["passed"] and s["test"]["found"] == 1 and s["latest"]["found"] == 1      # the old scar isn't news
+    a = sorted(landslide_alerts("testhill", "Test hill", Path("outputs/testhill")), key=lambda x: x["past"])
+    assert [x["past"] for x in a] == [False, True]
+    top = GRID.pixel_to_lonlat(155, 50)
+    assert abs(a[0]["lat"] - top[1]) < .001 and abs(a[0]["lon"] - top[0]) < .001
+
+    monkeypatch.setitem(places.EVENTS, "testhill", places.Event("2024-07-30", "Elsewhere", 22.7075, 75.8075, "https://example.org"))
+    assert run("p5_landslide", "--place", "testhill", "--today", "2026-12-27") == 0
+    assert not json.loads(Path("outputs/testhill/landslide/summary.json").read_text())["runs"]["test"]["passed"]

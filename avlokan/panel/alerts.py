@@ -123,3 +123,36 @@ def flood_alerts(site: str, name: str, folder: Path, lat: float, lon: float) -> 
              "first_date": None, "last_date": None, "severity": 0.5, "past": False,
              "measures": [{"name": "New construction on high-risk ground", "unit": "ha", "value": ha, "usual": None,
                            "triggered": True, "years": []}]}]
+
+
+def landslide_alerts(site: str, name: str, folder: Path) -> list[dict]:
+    """Fresh candidates, and the known disaster the method was tested on.
+    The test one is marked as past, so it can never be sent as news."""
+    path = folder / "landslide" / "slides.csv"
+    if not path.exists():
+        return []
+    df = pd.read_csv(path)
+    summary = json.loads((folder / "landslide" / "summary.json").read_text(encoding="utf-8"))
+    test = summary["runs"].get("test", {})
+    out = []
+    for r in df.itertuples():
+        known = r.run == "test"
+        if known and not (test.get("passed") and r.n == test.get("hit")):
+            continue
+        near = 0.0 if pd.isna(r.built_near_ha) else float(r.built_near_ha)
+        seen = pd.Timestamp(r.after)
+        out.append({
+            "id": f"{site}-slide-{r.lat:.3f}-{r.lon:.3f}-{seen.year}" + ("-test" if known else ""),
+            "kind": "landslide", "site": site, "place": name, "lat": float(r.lat), "lon": float(r.lon),
+            "title": test["event"] if known else f"Possible landslide, {r.area_ha:,.1f} ha",
+            "evidence": r.evidence, "year": int(seen.year), "season": None,
+            "period": "known disaster, used as a test" if known else f"new since {seen - pd.DateOffset(years=1):%B %Y}",
+            "first_date": None, "last_date": None, "past": known, "source": test.get("source") if known else None,
+            "pictures": [r.before, r.after_last], "length_m": float(r.length_m),
+            "foot": [float(r.foot_lat), float(r.foot_lon)],
+            # Near homes first, then strong evidence, then size.
+            "severity": round((2 if near > 0 else 0) + {"strong": 1, "fair": .5}.get(r.evidence, 0) + min(float(r.area_ha), 50) / 100, 3),
+            "measures": [{"name": n, "unit": u, "value": v, "usual": None, "triggered": True, "years": []} for n, u, v in (
+                ("Bare ground where plants were", "ha", float(r.area_ha)), ("Top to bottom", "m", float(r.fall_m)),
+                ("Length", "m", float(r.length_m)), ("Buildings within 250 m", "ha", near))]})
+    return out

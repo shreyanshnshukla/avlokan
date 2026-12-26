@@ -227,3 +227,23 @@ doesn't stop the rest, and Windows is kept awake until it is done.
 
 Started with `start.bat`, Avlokan runs in the background: closing the window or the browser tab doesn't interrupt a
 survey. Use "Close Avlokan" at the top of the page to stop it.
+
+## Phase 5: landslides and the mountains
+
+**Finding landslides** (`python scripts/p5_landslide.py --place wayanad`). Compares cloud-free pictures of the same months
+in two years and keeps patches where plants vanished, that contain steep ground, and that fall far enough for their
+length. Each area is first tested on a disaster whose position others published: Wayanad (30 July 2024) and Dharali
+(5 August 2025). New roads, quarries and cleared plantations look similar, so every find is only a candidate.
+
+**Rain watch** (`python scripts/p5_rain.py`). Reads the forecast for 16 landslide districts and compares each place with
+its own past monsoons in the same weather model. On seven deadly landslides from 2022 to 2025 it reached Warning before
+2 and Watch before 5, so it is a list of places to look at and can't be sent to anyone. The official forecast is the
+Geological Survey of India's, at bhusanket.gsi.gov.in.
+
+**Telling an office.** A person confirms a finding, then the panel prepares the letter, the evidence (report with before
+and after pictures, map pin, CAP 1.2 draft) and the contact, with where that contact was published. The person sends it
+from their own mail. Avlokan never sends by itself: only official agencies may issue disaster alerts in India, and a
+false one does harm. Past disasters and rain warnings can't be sent at all.
+
+Rain data: Open-Meteo.com (CC BY 4.0, free for non-commercial use).
+

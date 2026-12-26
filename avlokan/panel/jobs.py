@@ -48,6 +48,10 @@ def plan(key: str, kind: str, roots: list[Path]) -> list[tuple[str, list[str]]]:
                                                 "--start", "2017-01-01", "--out", str(roots[0]), *places]),
                 ("Saving pictures for the timeline", [*py, "scripts/lake_timeline.py", "--lake", key,
                                                       "--outputs", *map(str, roots), *places])]
+    if kind == "hills":
+        return [("Looking for landslides", [*py, "scripts/p5_landslide.py", "--place", key, "--out", str(roots[-1])])]
+    if kind == "mountains":
+        return [("Reading the rain forecast", [*py, "scripts/p5_rain.py", "--out", str(roots[-1])])]
     out = ["--area", key, "--out", str(roots[-1])]
     return [("Mapping new construction", [*py, "scripts/p2_detect_change.py", *out, "--method", "landcover"]),
             ("Checking construction near water", [*py, "scripts/p3_flag_encroachment.py", *out]),

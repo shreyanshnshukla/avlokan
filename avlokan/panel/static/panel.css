@@ -104,6 +104,20 @@ form textarea{min-height:72px;resize:vertical}
 .actions .main{background:var(--water);border-color:var(--water);color:#fff;font-weight:600}
 .actions .main:hover{background:#185a89}
 .error{color:var(--mark);font-weight:600}
+ul.offices,ul.rain{list-style:none;margin:10px 0 0;padding:0}
+ul.offices li{padding:8px 0;border-top:1px solid var(--rule)}
+ul.offices a{font-size:14px;color:var(--water)}
+ol.steps{margin:14px 0 0;padding-left:20px}
+ol.steps a{color:var(--water)}
+ul.rain button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:end;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:10px 0}
+ul.rain button:hover{background:linear-gradient(90deg,var(--pick),transparent)}
+ul.rain strong{font-weight:600}
+ul.rain small{font-weight:400;font-size:14px;color:var(--soft)}
+ul.rain .level::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+ul.rain .bars{display:flex;gap:2px;align-items:flex-end;width:92px;height:26px}
+ul.rain .bars i{flex:1;background:var(--water)}
+ul.rain .bars i.ahead{background:#a9c7dd}
+#sheet p a{color:var(--water)}
 ol.log{list-style:none;margin:0;padding:0}
 ol.log li{padding:8px 0;border-top:1px solid var(--rule)}
 @media (max-width:900px){

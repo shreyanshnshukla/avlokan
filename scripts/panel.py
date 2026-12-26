@@ -103,7 +103,7 @@ def main() -> int:
         print(f"{e}. Run: pip install -r requirements.txt")
         return 1
     state = Path(a.outputs[-1]) / "panel"
-    app = create_app([Path(o) for o in a.outputs], state / "decisions.db", state / "cache", version=version())
+    app = create_app([Path(o) for o in a.outputs], state / "decisions.db", state / "cache", version=version(), watch_rain=True)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=a.port, log_level="warning"))
     app.state.quit = lambda: setattr(server, "should_exit", True)
     print(f"Avlokan panel: {url}   (Ctrl+C to stop)")

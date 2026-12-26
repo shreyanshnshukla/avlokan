@@ -49,6 +49,17 @@ def first_built_year(
     return out
 
 
+def drop_slivers(first_year: np.ndarray, width_px: int = 3) -> np.ndarray:
+    """Clear new construction narrower than width_px. A yearly map wobbles by
+    a pixel along every edge, and those thin strips aren't buildings."""
+    from scipy import ndimage
+
+    new = first_year > 0
+    out = first_year.copy()
+    out[new & ~ndimage.binary_opening(new, np.ones((width_px, width_px)))] = 0
+    return out
+
+
 def construction_table(first_year: np.ndarray, built: dict[int, np.ndarray], pixel_area_m2: float) -> pd.DataFrame:
     """Per year: total built-up area and newly built area, in hectares."""
     ha = pixel_area_m2 / 10_000.0

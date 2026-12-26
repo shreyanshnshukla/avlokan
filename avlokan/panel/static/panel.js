@@ -79,7 +79,7 @@ const swatch = (c) => el("i", { style: `background:${Array.isArray(c) ? `rgb(${c
 function drawControls() {
   const box = $("controls");
   box.replaceChildren();
-  if (site.kind === "lake" && site.frames.length > 1) {
+  if (site.frames.length > 1) {
     const chooser = (side, label) => el("label", {}, label, el("select", {
       on: { change: (e) => { shown[side] = +e.target.value; drawPictures(); drawStrip(); } },
     }, ...site.frames.map((f, i) => el("option", { value: i, selected: i === shown[side] }, nice(f.date)))));
@@ -88,7 +88,7 @@ function drawControls() {
   }
   site.layers.forEach((l) => {
     const layer = L.imageOverlay(file(l.file), l.bounds, { pane: "layers" });
-    const on = l.id === "construction";
+    const on = l.id === "construction" || l.id === "slides";
     if (on) layer.addTo(map);
     overlays.push(layer);
     box.append(el("label", {}, el("input", { type: "checkbox", checked: on, on: { change: (e) => e.target.checked ? layer.addTo(map) : layer.remove() } }), l.name),
@@ -157,7 +157,7 @@ const statusTag = (s) => el("span", { className: `status ${s}` }, STATUS[s]);
 function alertList(items, limit = 60) {
   const ul = el("ul", { className: "alerts" });
   const add = (from, to) => items.slice(from, to).forEach((a) => ul.append(el("li", {}, el("button", { on: { click: () => openAlert(a.id) } },
-    el("strong", {}, a.title), STATIC ? el("span") : statusTag(a.status), el("small", {}, a.period[0].toUpperCase() + a.period.slice(1))))));
+    el("strong", {}, a.title), STATIC || (a.past && a.kind === "landslide") ? el("span") : statusTag(a.status), el("small", {}, a.period[0].toUpperCase() + a.period.slice(1))))));
   add(0, limit);
   if (items.length <= limit) return ul;
   const more = el("button", { className: "quiet", style: "margin-top:12px", on: { click: () => { add(limit, items.length); more.remove(); } } }, `Show the other ${items.length - limit}`);
@@ -170,16 +170,17 @@ function drawList() {
   const now = site.alerts.filter((a) => !a.past && undecided(a)), past = site.alerts.filter((a) => a.past && undecided(a)), done = site.alerts.filter((a) => !undecided(a));
   if (!site.ready) {
     s.replaceChildren(...[el("h2", {}, `${site.name} hasn't been surveyed yet`),
-      site.checked || site.kind === "city" ? null : el("p", {}, "Its position came from public sources. The survey first finds the lake itself in the satellite water record, so the white frame may move."),
-      el("p", {}, site.kind === "city" ? "A survey maps new construction since 2017, flags what is close to water, and builds a flood history from radar." : "A survey measures every clear satellite image since 2017, one at a time. The first one takes about half an hour."),
+      site.checked || site.kind !== "lake" ? null : el("p", {}, "Its position came from public sources. The survey first finds the lake itself in the satellite water record, so the white frame may move."),
+      el("p", {}, site.kind === "hills" ? `A survey compares cloud-free pictures from this season and the same season last year, and looks for slopes that lost their plants. It first proves itself on a known disaster: ${site.test}.` : site.kind === "mountains" ? "This reads the rain forecast for 16 landslide districts and compares each with its own past monsoons. The first time takes a few minutes." : site.kind === "city" ? "A survey maps new construction since 2017, flags what is close to water, and builds a flood history from radar." : "A survey measures every clear satellite image since 2017, one at a time. The first one takes about half an hour."),
       el("p", {}, "You can stop at any point. The next start carries on from there."), surveyBox()].filter(Boolean));
   } else {
     s.replaceChildren(el("h2", {}, b ? b.headline : site.name));
     if (b) b.lines.forEach((l) => s.append(el("p", {}, l)));
-    if (site.latest || site.kind === "city") s.append(surveyBox());
+    if (site.rain) return drawRain(s);
+    if (site.latest || site.kind !== "lake") s.append(surveyBox());
     if (site.outlook) s.append(outlook(site.outlook));
     s.append(el("h3", {}, "Needs attention"), now.length ? alertList(now) : el("p", { className: "by" }, "Nothing right now."));
-    if (past.length) s.append(el("h3", {}, "Earlier, from the record"), el("p", { className: "more", style: "margin:0 0 10px" }, "What the same rules would have raised at the time, using only what was known then."), alertList(past));
+    if (past.length) s.append(el("h3", {}, "Earlier, from the record"), el("p", { className: "more", style: "margin:0 0 10px" }, site.kind === "hills" ? "Known disasters, to show what a real one looks like here." : "What the same rules would have raised at the time, using only what was known then."), alertList(past));
     if (done.length) s.append(el("h3", {}, "Closed"), alertList(done));
   }
   s.scrollTop = 0;
@@ -211,7 +212,7 @@ function fillSurvey(box = $("survey")) {
   const send = (path, body) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const start = (key) => async () => { try { job = (await send("/api/survey", { site: key })).job; fillSurvey(); watch(); } catch (e) { error(e); } };
   const stop = el("button", { on: { click: async () => { try { job = (await send("/api/survey/stop", {})).job; fillSurvey(); } catch (e) { error(e); } } } }, "Stop");
-  const label = !site.ready ? (site.kind === "city" ? "Survey the city" : "Survey this lake") : site.kind === "city" ? "Run the survey again" : "Get new images";
+  const label = site.kind === "mountains" ? "Check the rain now" : site.kind === "hills" ? (site.ready ? "Look again" : "Look for landslides") : !site.ready ? (site.kind === "city" ? "Survey the city" : "Survey this lake") : site.kind === "city" ? "Run the survey again" : "Get new images";
   const latest = site.latest ? el("p", { className: "small" }, `Latest image: ${nice(site.latest)}`) : null;
   const waiting = running && job.queue.length ? el("p", { className: "small" }, `After this: ${job.queue.map((q) => q.name).join(", ")}.`) : null;
   if (STATIC) return box.replaceChildren(...[latest].filter(Boolean));
@@ -268,6 +269,11 @@ async function openAlert(id) {
     if (Math.abs(day(site.frames[near].date) - mid) < 75 * 864e5) { shown.right = near; if (shown.left === near) shown.left = near ? 0 : 1; drawPictures(); drawControls(); }
   }
   if (a.kind === "encroachment") map.setView([a.lat, a.lon], 16);
+  if (a.pictures) {
+    const [l, r] = a.pictures.map((d) => site.frames.findIndex((f) => f.date === d));
+    if (l >= 0 && r >= 0) { shown.left = l; shown.right = r; drawPictures(); drawControls(); }
+    map.fitBounds(L.latLngBounds([[a.lat, a.lon], a.foot]).pad(0.6), { maxZoom: 16 });
+  }
   drawAlert(a);
   drawStrip();
 }
@@ -292,14 +298,50 @@ function drawAlert(a) {
     } catch (e) { err.textContent = e.message; err.hidden = false; }
   };
   const report = el("a", { href: `/report/${encodeURIComponent(a.id)}`, target: "_blank" }, a.status === "confirmed" ? "Open the report" : "Preview the report");
-  const mail = `mailto:?subject=${encodeURIComponent(`Inspection request: ${a.place}, ${a.period}`)}&body=${encodeURIComponent(`To: ${a.department}\n\nPlace: ${a.place}\nLocation: https://www.google.com/maps?q=${a.lat},${a.lon}\nPeriod: ${a.period}\n\n${a.finding}\n${a.basis}\n\n${a.ask}\n\nWhat satellites can't tell: ${a.limits}\n\nReference: ${a.id}\n`)}`;
   s.append(el("h3", {}, "Decision"), el("p", { style: "margin:0" }, statusTag(a.status)));
-  if (a.status === "confirmed") s.append(el("p", {}, `Next, send the report to: ${a.department}. Nothing is sent from here on its own.`));
   s.append(el("form", { on: { submit: (e) => e.preventDefault() } }, el("label", {}, "Your name", name), el("label", {}, "Note", note), err,
     el("div", { className: "actions" }, ...a.next.map((n, i) => el("button", { type: "button", className: i === 0 ? "main" : "", on: { click: () => decide(n) } }, a.status === "dismissed" || a.status === "resolved" ? "Reopen" : ACTION[n])),
-      report, a.status === "confirmed" ? el("a", { href: mail }, "Write the email") : null)));
+      report)));
+  if (a.send.ready) s.append(sendBox(a)); else if (a.status === "new" || a.status === "checking" || a.past) s.append(el("p", { className: "more" }, a.send.why));
   if (a.history.length) s.append(el("h3", {}, "Record"), el("ol", { className: "log" }, ...a.history.map((h) => el("li", {}, statusTag(h.status), el("div", { className: "small" }, `${h.person}, ${new Date(h.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`), h.note ? el("div", {}, h.note) : null))));
   s.scrollTop = 0;
+}
+
+// ---- telling an office ----
+function sendBox(a) {
+  const best = a.offices.find((o) => o.email) || {}, key = `avlokan-to-${a.site}`;
+  const to = el("input", { type: "email", value: memory.get(key) || best.email || "", placeholder: "office@example.gov.in" });
+  const text = el("textarea", { style: "min-height:260px" });
+  text.value = a.send.body;
+  const save = () => memory.set(key, to.value.trim());
+  const gmail = el("button", { type: "button", className: "main", on: { click: () => { save(); open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to.value.trim())}&su=${encodeURIComponent(a.send.subject)}&body=${encodeURIComponent(text.value)}`, "_blank", "noopener"); } } }, "Open in Gmail");
+  const other = el("button", { type: "button", on: { click: () => { save(); location.href = `/pack/${encodeURIComponent(a.id)}.eml?to=${encodeURIComponent(to.value.trim())}`; } } }, "Open in another mail app");
+  return el("section", {}, el("h3", {}, "Tell the office"),
+    el("p", {}, "You send this, from your own mail. Only official agencies may warn the public, so don't post it."),
+    a.offices.length ? el("ul", { className: "offices" }, ...a.offices.map((o) => el("li", {}, el("strong", {}, o.name), o.phone ? el("div", {}, `Call ${o.phone}`) : null, o.email ? el("div", {}, o.email) : null, o.how ? el("div", {}, o.how) : null,
+      el("a", { href: o.source, target: "_blank", rel: "noopener" }, "Where this contact comes from")))) : el("p", {}, `Look up the contact for: ${a.department}.`),
+    a.offices.length ? el("p", {}, "Contacts change. Call first and ask where to send it.") : null,
+    el("form", { on: { submit: (e) => e.preventDefault() } }, el("label", {}, "Send to", to), el("label", {}, "Message", text),
+      el("ol", { className: "steps" }, el("li", {}, el("a", { href: `/pack/${encodeURIComponent(a.id)}.zip` }, "Download the evidence"), " (report with pictures, map pin, CAP draft)."), el("li", {}, "Open the message, attach the evidence, read it once more, and send."), el("li", {}, "Come back and press ", el("b", {}, "Mark report as sent"), ".")),
+      el("div", { className: "actions" }, gmail, other)));
+}
+
+// ---- rain in the hills ----
+const RAIN = ["#6f8f86", "#e0a63a", "#c8372d"];
+function drawRain(s) {
+  const r = site.rain, when = new Date(r.at).toLocaleString("en-IN", { weekday: "short", hour: "numeric", minute: "2-digit" });
+  s.append(surveyBox(), el("p", { className: "small" }, `Forecast read ${when}. While Avlokan is open it is read again every 3 hours.`),
+    el("ul", { className: "rain" }, ...r.places.map((p) => {
+      const top = Math.max(20, ...p.days.map((d) => d[1]));
+      return el("li", {}, el("button", { on: { click: () => map.setView([p.lat, p.lon], 11) } },
+        el("strong", {}, p.district, el("small", {}, ` ${p.state}`)), el("span", { className: "level", style: `--c:${RAIN[p.level]}` }, p.level_name),
+        el("small", {}, `${Math.round(p.mm)} mm in ${p.hours} hours at most. Warning starts at ${Math.round(Math.max(p.warning_mm, 20))} mm.`),
+        el("span", { className: "bars", role: "img", "aria-label": p.days.map(([d, v]) => `${nice(d)}: ${v} mm`).join(", ") }, ...p.days.map(([d, v], i) => el("i", { className: i >= 7 ? "ahead" : "", title: `${nice(d)}: ${v} mm`, style: `height:${Math.max(2, v / top * 100)}%` })))));
+    })),
+    el("h3", {}, "Official warnings"), el("p", {}, "Before you act, read what the agencies say: ", el("a", { href: "https://bhusanket.gsi.gov.in", target: "_blank", rel: "noopener" }, "Geological Survey landslide forecast"), " and ", el("a", { href: "https://sachet.ndma.gov.in", target: "_blank", rel: "noopener" }, "Sachet national alerts"), ". In an emergency call 112."),
+    el("p", { className: "more" }, "Weather data by Open-Meteo.com, CC BY 4.0. Bars show rain per day; the pale ones are forecast."));
+  s.scrollTop = 0;
+  drawStrip();
 }
 
 // ---- places ----
@@ -318,12 +360,13 @@ async function openSite(key) {
   overlays.forEach((o) => o.remove());
   overlays = [];
   markers.clearLayers();
-  shown = { left: 0, right: Math.max(0, site.frames.length - 1), classes: false };
+  shown = { left: site.kind === "hills" ? Math.max(0, site.frames.length - 2) : 0, right: Math.max(0, site.frames.length - 1), classes: false };
   drawPlaces();
   drawPictures();
   drawControls();
   drawList();
-  for (const a of site.alerts) if (a.kind === "encroachment") L.circleMarker([a.lat, a.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: "#c8372d", fillOpacity: 1 }).bindTooltip(`${a.title}, ${a.period}`).on("click", () => openAlert(a.id)).addTo(markers);
+  for (const a of site.alerts) if (a.kind === "encroachment" || a.kind === "landslide") L.circleMarker([a.lat, a.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: "#c8372d", fillOpacity: 1 }).bindTooltip(`${a.title}, ${a.period}`).on("click", () => openAlert(a.id)).addTo(markers);
+  if (site.rain) for (const p of site.rain.places) L.circleMarker([p.lat, p.lon], { radius: [6, 8, 11][p.level], color: "#fff", weight: 1.5, fillColor: RAIN[p.level], fillOpacity: 1 }).bindTooltip(`${p.district}: ${p.level_name}`).addTo(markers);
   if (!site.ready) L.rectangle(site.bounds, { color: "#fff", weight: 2, fill: false }).addTo(markers);
   map.invalidateSize({ animate: false });
   map.fitBounds(site.bounds, { animate: false, padding: [0, 0] });

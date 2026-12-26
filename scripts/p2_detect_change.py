@@ -62,11 +62,11 @@ def run_landcover(aoi, a) -> int:
 
 def finish(aoi, a, grid, built, valid, prob, rgb) -> int:
     """Change over years -> layers, table, map, summary."""
-    from avlokan.construction.change import construction_table, first_built_year
+    from avlokan.construction.change import construction_table, drop_slivers, first_built_year
     from avlokan.geo import save_layers
     from avlokan.viz.maps import plot_construction_years
 
-    first = first_built_year(built, valid, persist=a.persist)
+    first = drop_slivers(first_built_year(built, valid, persist=a.persist))
     table = construction_table(first, built, grid.pixel_area_m2)
     out = Path(a.out) / aoi.key / "construction"
     out.mkdir(parents=True, exist_ok=True)

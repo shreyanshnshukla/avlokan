@@ -53,3 +53,44 @@ def lake_briefing(name: str, ts: pd.DataFrame, outline_ha: float | None) -> dict
         lines.append(f"All figures are inside the {outline_ha:.0f} ha outline where satellites recorded water since 1984. "
                      "Marsh that has always been under plants lies outside it and isn't counted.")
     return {"headline": head[0].upper() + head[1:], "lines": lines}
+
+
+def hills_briefing(summary: dict, slides) -> dict:
+    """What was found in a hill area, and whether the method earned belief."""
+    from .report import nice
+
+    new, test = summary["runs"].get("latest"), summary["runs"].get("test")
+    lines = []
+    if new:
+        n = new["found"]
+        homes = int((slides[slides["run"] == "latest"]["built_near_ha"].fillna(0) > 0).sum()) if n else 0
+        head = "No new landslides seen." if n == 0 else f"{n} possible new landslide{'s' if n > 1 else ''} to check."
+        if n:
+            lines.append(f"{homes if homes else 'None'} of them {'is' if homes == 1 else 'are'} within 250 m of buildings. "
+                         "New roads, quarries and cleared plantations can look the same, so check each one before you act.")
+        lines.append(f"Compares pictures up to {nice(new['before'][1])} with pictures up to {nice(new['after'][1])}. "
+                     f"Cloud left {1 - new['seen']:.0%} of the area unseen.")
+    else:
+        head = "Too cloudy lately to look for new landslides."
+    if test:
+        if test["passed"]:
+            hit = slides[(slides["run"] == "test") & (slides["n"] == test["hit"])].iloc[0]
+            lines.append(f"Tested on a known disaster first: {test['event']}. Avlokan found it, {hit['area_ha']:,.0f} ha and "
+                         f"{hit['length_m'] / 1000:.1f} km long, along with {test['found'] - 1} other patches.")
+        else:
+            lines.append(f"Tested on a known disaster first: {test['event']}. Avlokan missed it, so don't rely on this area yet.")
+    return {"headline": head, "lines": lines}
+
+
+def rain_briefing(rain: dict) -> dict:
+    from ..landslide.rain import TESTED
+
+    up = [p for p in rain["places"] if p["level"] == 2]
+    watch = [p for p in rain["places"] if p["level"] == 1]
+    total = len(rain["places"])
+    head = (f"Unusually heavy rain in {', '.join(p['district'] for p in up)}." if up else
+            f"{len(watch)} of {total} hill districts to watch." if watch else f"No unusual rain in {total} hill districts.")
+    return {"headline": head, "lines": [
+        "Covers yesterday to three days ahead, each place compared with its own past monsoons.",
+        f"This is a list of places to look at, not a prediction. Tried on {TESTED['disasters']} deadly landslides, it reached "
+        f"Warning before {TESTED['warning']} and Watch before {TESTED['watch']}."]}
