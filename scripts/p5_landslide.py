@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -82,6 +83,10 @@ def main() -> int:
     grid = Grid.for_aoi(aoi, DATA.crs, DATA.resolution_m)
 
     ground = out / "ground.npz"
+    if ground.exists() and load_layers(ground)[0] != grid:
+        # The frame was moved since: images cut to the old one don't fit.
+        ground.unlink()
+        shutil.rmtree(cache, ignore_errors=True)
     if not ground.exists():
         print("Reading the shape of the ground and where buildings are", flush=True)
         dem = load_dem(aoi, grid)

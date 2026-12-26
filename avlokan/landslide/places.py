@@ -23,7 +23,7 @@ class Event:
 HILLS: dict[str, AOI] = {
     "wayanad": AOI("wayanad", "Wayanad hills", 11.487, 76.148, 0.04, verified=True, tags=("hills",),
                    notes="Mundakkai, Chooralmala and Vellarimala, Kerala."),
-    "dharali": AOI("dharali", "Dharali and Harsil", 31.055, 78.785, 0.045, verified=True, tags=("hills",),
+    "dharali": AOI("dharali", "Dharali and Harsil", 31.03, 78.785, 0.045, verified=True, tags=("hills",),
                    notes="Kheer Gad and the Bhagirathi valley, Uttarkashi, Uttarakhand."),
 }
 EVENTS: dict[str, Event] = {

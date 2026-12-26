@@ -255,6 +255,8 @@ def test_landslide_run_proves_itself_first_then_looks_for_new_ones(world, monkey
     top = GRID.pixel_to_lonlat(155, 50)
     assert abs(a[0]["lat"] - top[1]) < .001 and abs(a[0]["lon"] - top[0]) < .001
 
+    monkeypatch.setitem(places.HILLS, "testhill", AOI("testhill", "Test hill", 22.701, 75.80, 0.0095))    # frame moved
+    assert run("p5_landslide", "--place", "testhill", "--today", "2026-12-27") == 0
     monkeypatch.setitem(places.EVENTS, "testhill", places.Event("2024-07-30", "Elsewhere", 22.7075, 75.8075, "https://example.org"))
     assert run("p5_landslide", "--place", "testhill", "--today", "2026-12-27") == 0
     assert not json.loads(Path("outputs/testhill/landslide/summary.json").read_text())["runs"]["test"]["passed"]

@@ -232,8 +232,10 @@ survey. Use "Close Avlokan" at the top of the page to stop it.
 
 **Finding landslides** (`python scripts/p5_landslide.py --place wayanad`). Compares cloud-free pictures of the same months
 in two years and keeps patches where plants vanished, that contain steep ground, and that fall far enough for their
-length. Each area is first tested on a disaster whose position others published: Wayanad (30 July 2024) and Dharali
-(5 August 2025). New roads, quarries and cleared plantations look similar, so every find is only a candidate.
+length. It then follows the water downhill, adds the debris along the way, and counts built-up land beside it, reached or not.
+Each area is first tested on a disaster whose position others published. Wayanad (30 July 2024) was found at the first
+try. Dharali (5 August 2025) was missed at first; following the stream, looking for freshly bright ground and ignoring the
+snow line were added because of it, so Dharali shows the method can see such a flow, not how often it would. New roads, quarries and cleared plantations look similar, so every find is only a candidate.
 
 **Rain watch** (`python scripts/p5_rain.py`). Reads the forecast for 16 landslide districts and compares each place with
 its own past monsoons in the same weather model. On seven deadly landslides from 2022 to 2025 it reached Warning before

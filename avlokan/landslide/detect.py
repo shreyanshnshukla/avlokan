@@ -1,7 +1,9 @@
 """Find fresh landslides by comparing the same season in two years.
 
 A slide strips the plants off a slope, so its scar goes from green to bare.
-So do harvested fields, new roads and river banks. What tells a slide apart is
+Where little grew, or the leaves had already fallen,
+fresh debris still shows as ground that is suddenly much brighter. Harvested
+fields, new roads and river banks do the same. What tells a slide apart is
 the ground: it starts on a steep slope and it goes down. So this looks for
 patches of sudden plant loss, and keeps those that contain steep ground and
 fall far enough for their length.
@@ -25,6 +27,9 @@ MIN_AREA_HA = 0.5
 MIN_FALL_M = 40.0       # top to bottom
 MIN_GRADE = 0.12        # fall over length; river banks and flat fields stay far below
 JOIN_PX = 2
+FRESH_BEFORE, FRESH_AFTER, FRESH_DROP, FRESH_BRIGHT = 0.25, 0.25, 0.10, 0.05
+FLAT_GRADE = 0.012      # below this the valley is a river plain, not a debris path
+SNOW_EDGE_PX = 12       # melting snow changes the ground colour around it too
 
 
 def greenness(bands: dict) -> np.ndarray:
@@ -43,7 +48,19 @@ def plant_loss(before: dict, after: dict) -> tuple[np.ndarray, np.ndarray, float
     with np.errstate(invalid="ignore"):
         snow = normalized_difference(after["B03"], after["B11"]) > 0.4
         water = (normalized_difference(after["B03"], after["B08"]) > 0.0) & (after["B08"] < 0.12)
-    loss = green & (a <= MAX_AFTER) & (drop >= MIN_DROP) & ~snow & ~water
+        snow |= normalized_difference(before["B03"], before["B11"]) > 0.4
+        brighter = (after["B04"] + after["B03"] - before["B04"] - before["B03"]) / 2
+        brighter = brighter - (np.median(brighter[seen]) if seen.any() else 0.0)
+        fresh = seen & (b >= FRESH_BEFORE) & (a <= FRESH_AFTER) & (b - a >= FRESH_DROP) & (brighter >= FRESH_BRIGHT)
+    # Along the ragged edge of snow nothing can be said. The cloud mask often
+    # takes snow for cloud, so gaps that touch snow count as snow; gaps from
+    # ordinary clouds don't.
+    core = ndimage.binary_opening(snow, np.ones((3, 3)))
+    if core.any():
+        near = ndimage.binary_dilation(core, iterations=3)
+        core = ndimage.binary_propagation(near, mask=near | ~seen)
+        snow |= ndimage.distance_transform_edt(~core) <= SNOW_EDGE_PX
+    loss = ((green & (a <= MAX_AFTER) & (drop >= MIN_DROP)) | fresh) & ~snow & ~water
     return ndimage.binary_opening(loss, np.ones((2, 2))), drop, shift
 
 
@@ -128,8 +145,11 @@ def downstream(dem: np.ndarray) -> np.ndarray:
     return np.asarray(to, "int64")
 
 
-def path_down(to: np.ndarray, start: tuple[int, int], width: int, res: float, max_m: float = 8000) -> np.ndarray:
-    """[(row, col)] of the water's way from a point, at most max_m long."""
+def path_down(to: np.ndarray, start: tuple[int, int], width: int, res: float, max_m: float = 8000,
+              dem: np.ndarray | None = None) -> np.ndarray:
+    """[(row, col)] of the water's way from a point, at most max_m long. With
+    the elevation given, it ends 300 m into the first flat kilometre: beyond
+    that lies the river plain, where sandbars move every year by themselves."""
     i, out, m = start[0] * width + start[1], [], 0.0
     while m <= max_m:
         out.append(divmod(int(i), width))
@@ -138,7 +158,16 @@ def path_down(to: np.ndarray, start: tuple[int, int], width: int, res: float, ma
             break
         m += res * (1.414 if (j // width != i // width and j % width != i % width) else 1.0)
         i = j
-    return np.asarray(out)
+    way = np.asarray(out)
+    if dem is not None and len(way) > 2:
+        z, k = dem[way[:, 0], way[:, 1]], int(1000 / (res * 1.2))
+        step = np.r_[0, np.cumsum(np.hypot(*np.diff(way, axis=0).T))] * res
+        ahead = np.minimum(np.arange(len(way)) + k, len(way) - 1)
+        flat = (z - z[ahead]) < FLAT_GRADE * np.maximum(step[ahead] - step, 1)
+        flat &= step[ahead] - step > 500                             # too close to the end of the way to tell
+        if flat.any():
+            way = way[step <= step[int(flat.argmax())] + 300]
+    return way
 
 
 def follow(slides: list[dict], labels: np.ndarray, loss: np.ndarray, dem: np.ndarray, grid, built=None,
@@ -158,14 +187,19 @@ def follow(slides: list[dict], labels: np.ndarray, loss: np.ndarray, dem: np.nda
     bits, _ = ndimage.label(ndimage.binary_dilation(loss, iterations=JOIN_PX), np.ones((3, 3)))
     bits = np.where(loss, bits, 0)
     size = np.bincount(bits.ravel())
-    labels, gone, out = labels.copy(), set(), []
+    labels, out, owner = labels.copy(), [], {}
+    joined = list(range(len(slides) + 1))                            # slides feeding the same debris are one event
+
+    def head(k):
+        while joined[k] != k:
+            k = joined[k]
+        return k
+
     for n, s in enumerate(slides, 1):
-        if n in gone:
-            continue
         mine = labels == n
         r, c = np.nonzero(mine)
         low = int(np.argmin(dem[r, c]))
-        way = path_down(to, (int(r[low]), int(c[low])), w, res)
+        way = path_down(to, (int(r[low]), int(c[low])), w, res, dem=dem)
         step = np.r_[0, np.cumsum(np.hypot(*np.diff(way, axis=0).T))] * res
         line = np.zeros(loss.shape, bool)
         line[way[:, 0], way[:, 1]] = True
@@ -183,10 +217,10 @@ def follow(slides: list[dict], labels: np.ndarray, loss: np.ndarray, dem: np.nda
                 break                                                # too far on to be the same event
             debris |= patch
             reached = max(reached, float(along[patch & touch].max()))
-        for k in np.unique(labels[debris]):
-            if k and k != n:
-                gone.add(int(k))                                     # a lower piece of this one, not another slide
-        labels[debris] = n
+        for k in {int(k) for k in np.unique(labels[debris]) if k} | {owner[k] for k in np.unique(bits[debris]) if k in owner}:
+            joined[max(head(k), head(n))] = min(head(k), head(n))
+        for k in np.unique(bits[debris]):
+            owner.setdefault(int(k), n)
         end = way[int(np.searchsorted(step, reached).clip(0, len(way) - 1))]
         elon, elat = grid.pixel_to_lonlat(end[0], end[1])
         if reached:
@@ -196,16 +230,29 @@ def follow(slides: list[dict], labels: np.ndarray, loss: np.ndarray, dem: np.nda
             here = built & (dist <= homes_m)
             row["path_built_ha"] = round(float(here.sum()) * ha, 2)
             row["first_built_m"] = round(float(along[here].min())) if here.any() else None
-            whole = mine | debris
-            row["built_near_ha"] = round(float((built & (ndimage.distance_transform_edt(~whole) * res <= 250)).sum()) * ha, 2)
         row["way"] = [[round(float(a), 5), round(float(b), 5)] for b, a in
                       zip(*grid.pixel_to_lonlat(way[::8, 0], way[::8, 1]))]
-        out.append(row | {"old": n})
-    final = np.zeros_like(labels)
-    out.sort(key=lambda q: -(q["area_ha"] + q["debris_ha"]))
-    for i, q in enumerate(out, 1):
-        final[labels == q.pop("old")] = i
-    return out, final
+        out.append((n, row, debris & ~mine))
+
+    events = {}
+    for n, row, debris in out:
+        events.setdefault(head(n), []).append((n, row, debris))
+    done, final = [], np.zeros_like(labels)
+    for group in events.values():
+        scars = np.isin(labels, [n for n, _, _ in group])
+        debris = np.logical_or.reduce([d for _, _, d in group]) & ~scars
+        # The event is described by its biggest break and its longest run.
+        lead = dict(max(group, key=lambda t: t[1]["area_ha"])[1])
+        far = max(group, key=lambda t: t[1]["run_m"])[1]
+        lead |= {k: far[k] for k in ("run_m", "foot_lat", "foot_lon", "way", "path_built_ha", "first_built_m") if k in far}
+        lead |= {"area_ha": round(float(scars.sum()) * ha, 2), "debris_ha": round(float(debris.sum()) * ha, 2), "breaks": len(group)}
+        if built is not None:
+            lead["built_near_ha"] = round(float((built & (ndimage.distance_transform_edt(~(scars | debris)) * res <= 250)).sum()) * ha, 2)
+        done.append((lead, scars | debris))
+    done.sort(key=lambda t: -(t[0]["area_ha"] + t[0]["debris_ha"]))
+    for i, (_, m) in enumerate(done, 1):
+        final[m] = i
+    return [lead for lead, _ in done], final
 
 
 def steep_above_homes(dem, slope, built, grid, reach_m: float = 500, min_slope: float = 25, min_rise: float = 30) -> np.ndarray:
