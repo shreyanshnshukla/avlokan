@@ -1,0 +1,23 @@
+<!-- title: Check a photo for landslide, flood or damage | Avlokan -->
+<!-- about: Choose a photo and an image model on your own phone says whether it looks like a landslide, a flood or a damaged building. The photo never leaves your device. -->
+<!-- script: photo.js -->
+<section class="check"><div class="wrap">
+  <h1>What does this photo show?</h1>
+  <p class="lead">Choose a photo of a slope, a street, a river or a wall. The check says whether it looks like a landslide, a flood or damage to a building, and what to do about it.</p>
+  <div class="photo" id="drop">
+    <div class="frame" id="frame">
+      <img id="pic" alt="The photo you chose" hidden>
+      <div class="empty" id="empty"><p>Drop a photo here</p></div>
+    </div>
+    <div class="answer">
+      <p class="pickers"><label class="btn main" for="file">Choose a photo</label><input type="file" id="file" accept="image/*" class="hide"><label class="btn cam" for="cam">Take one now</label><input type="file" id="cam" accept="image/*" capture="environment" class="hide"></p>
+      <div id="out" aria-live="polite">
+        <p>The photo stays on this device. The first check downloads the model, about 55 MB, so Wi-Fi helps. After that it's quick.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+<section class="hold"><div class="wrap two">
+  <div><h2>What it knows</h2><p id="knows">PHOTO_TRAINING</p><p>It looks at the whole picture and compares. It doesn't measure anything, and it hasn't been to your slope.</p></div>
+  <div><h2>What it can't tell you</h2><p>Whether a crack is dangerous, whether a hill will fall, or whether a house is safe to enter. If people are in danger, don't wait for a photo check: leave, and call <a href="tel:112">112</a>.</p><p>It can say where a photo was taken only if the camera saved the location in the file. WhatsApp and most social apps remove it.</p></div>
+</div></section>

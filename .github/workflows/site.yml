@@ -1,0 +1,38 @@
+# Builds the public site and reads the day's warnings, rain and news.
+# Runs on every push to main, every six hours, and by hand from the Actions tab.
+name: Public site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 0,6,12,18 * * *"   # 5:47, 11:47, 17:47 and 23:47 in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pandas
+      - run: python scripts/build_site.py
+      - name: Publish to the gh-pages branch
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site of $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

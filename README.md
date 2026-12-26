@@ -15,6 +15,25 @@ tier-2 cities that don't have a monitoring system today.
 > construction, encroachment and flood code is tested but still needs its
 > first real run. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
+
+## The public site
+
+**https://shreyanshnshukla.github.io/avlokan/** is built from `web/` by `scripts/build_site.py`. It is separate from the
+admin panel and never contains unconfirmed finds.
+
+| Page | What it does | Where it runs |
+|---|---|---|
+| Today | Official warnings (SACHET), rain in 26 hill districts, earthquakes, news | GitHub Actions every six hours, earthquakes live |
+| 3D map | Any place as a true-to-scale model with slope, streams and rain; Wayanad and Dharali before and after | The visitor's browser |
+| Check a photo | Landslide, flood, damage or nothing unusual | The visitor's browser; the photo is never uploaded |
+| Be ready | What to do, in English and Hindi, and a slope to try to hold | Works without a signal once opened |
+
+    python scripts/build_site.py --serve         build it with today's data and open it on this computer
+    python scripts/build_3d.py --place wayanad   cut the 3D model again from a finished landslide run
+
+`.github/workflows/site.yml` publishes to the `gh-pages` branch. GitHub pauses scheduled runs after 60 days without a
+commit; one click on the Actions tab starts them again.
+
 ## Start it
 
 **Windows:** double-click `start.bat`. It sets itself up the first time, then
@@ -238,7 +257,7 @@ try. Dharali (5 August 2025) was missed at first; following the stream, looking 
 snow line and asking for bare ground in every image were added because of it. So Dharali shows the method can see such a
 flow, not how often it would. New roads, quarries and cleared plantations look similar, so every find is only a candidate.
 
-**Rain watch** (`python scripts/p5_rain.py`). Reads the forecast for 16 landslide districts and compares each place with
+**Rain watch** (`python scripts/p5_rain.py`). Reads the forecast for 26 landslide districts and compares each place with
 its own past monsoons in the same weather model. On seven deadly landslides from 2022 to 2025 it reached Warning before
 2 and Watch before 5, so it is a list of places to look at and can't be sent to anyone. The official forecast is the
 Geological Survey of India's, at bhusanket.gsi.gov.in.

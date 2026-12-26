@@ -193,7 +193,7 @@ def test_a_confirmed_finding_becomes_a_letter_with_evidence(hills):
 def test_rain_page_and_every_event_lies_in_its_frame(hills, tmp_path):
     rain.update(tmp_path / "o" / "mountains", get=weather, now=NOW, log=lambda m: None)
     s = hills.get("/api/sites/mountains").json()
-    assert "Wayanad" in s["briefing"]["headline"] and s["alerts"] == [] and len(s["rain"]["places"]) == 16
+    assert "Wayanad" in s["briefing"]["headline"] and s["alerts"] == [] and len(s["rain"]["places"]) == 26
     for k, e in places.EVENTS.items():
         x0, y0, x1, y1 = places.HILLS[k].bbox
         assert x0 < e.lon < x1 and y0 < e.lat < y1

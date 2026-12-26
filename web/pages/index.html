@@ -1,0 +1,52 @@
+<!-- title: Avlokan | Satellite watch over India's hills, lakes and cities -->
+<!-- about: See the 2024 Wayanad landslide in 3D before and after, read today's official disaster warnings for India, and learn what to do when the ground moves. -->
+<!-- script: home.js -->
+<div class="hero">
+  <div class="say">
+    <h1>The hill above Mundakkai, before and after it fell</h1>
+    <p class="lead">On 30 July 2024 a slope in Wayanad gave way and ran more than 5 km through two villages. Drag the line to compare. The heights are true to scale.</p>
+  </div>
+  <div class="model" id="model">
+    <button class="divider" id="divider" role="slider" aria-label="Line between the before and after pictures" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button>
+    <div class="when l"><span id="day0">27 December 2023</span></div>
+    <div class="when r"><span id="day1">16 December 2024</span></div>
+  </div>
+</div>
+
+<section id="today">
+  <div class="wrap">
+    <div class="headrow">
+      <div><h2 id="todayhead">Today in India</h2><p class="note" id="read">Reading today's warnings…</p></div>
+      <div><label for="state">Show warnings for</label><br><select class="field" id="state"><option value="">All of India</option></select></div>
+    </div>
+    <div class="today">
+      <div>
+        <h3>Official warnings</h3>
+        <ul class="list" id="warnings"></ul>
+        <p class="more"><button class="btn" id="allwarnings" hidden>Show all</button></p>
+        <p class="note">Issued by IMD, the Central Water Commission, the Geological Survey of India and state authorities through <a href="https://sachet.ndma.gov.in">SACHET</a>, the national alert system. Avlokan passes them on unchanged and issues none of its own.</p>
+      </div>
+      <div>
+        <h3>Rain in the hills</h3>
+        <ul class="list rain" id="rain"></ul>
+        <p class="note">The forecast for the next three days, compared with past monsoons at the same place. This is a guide to where rain is unusual, not a landslide forecast. For that, see <a href="https://bhusanket.gsi.gov.in">Bhusanket</a> by the Geological Survey of India.</p>
+        <h3 style="margin-top:2.25rem">Earthquakes this week</h3>
+        <ul class="list" id="quakes"><li class="note">Reading the last seven days…</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>In the news</h2>
+  <ul class="list news" id="news" style="margin-top:1.25rem"></ul>
+</div></section>
+
+<section class="doors"><div class="wrap">
+  <h2>Look closer</h2>
+  <ul>
+    <li><a href="explore.html"><img src="img/dharali.jpg" alt="3D model of the Dharali valley in Uttarakhand" loading="lazy"><h3>See your own place in 3D</h3><p>Type any village or town. See how steep the ground is, where streams run and how much rain is coming.</p></a></li>
+    <li><a href="photo.html"><img src="img/photo.svg" alt="" loading="lazy"><h3>Check a photo</h3><p>Is that a landslide scar, flood water or a cracked wall? The check runs on your phone. The photo never leaves it.</p></a></li>
+    <li><a href="ready.html"><img src="img/ready.svg" alt="" loading="lazy"><h3>Be ready</h3><p>What to do before, during and after, in English and Hindi, and how a slope can be kept from falling.</p></a></li>
+  </ul>
+</div></section>

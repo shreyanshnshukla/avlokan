@@ -1,0 +1,53 @@
+<!-- title: How Avlokan works | Avlokan -->
+<!-- about: What Avlokan does, where its machine learning runs, how it was tested on real disasters, and what it can't do. -->
+<section class="how"><div class="wrap">
+  <h1>How Avlokan works</h1>
+  <p class="lead">Avlokan means <em>to look over with care</em> in Hindi. The idea is simple: satellites photograph all of India every few days and the pictures are free. Most changes on the ground, such as a shrinking lake, a new building in a floodway or a fresh scar on a hill, show up in them long before anyone files a report.</p>
+
+  <h2>What it does</h2>
+  <ol class="flow">
+    <li><h3>Collects</h3><p>Pictures from the European Sentinel-2 satellites (10 m to a pixel), Sentinel-1 radar that sees through cloud, a height model of the ground, and the rain forecast.</p></li>
+    <li><h3>Compares</h3><p>Throws away clouds, then compares the same place in the same season across years. Water, plants, buildings and bare soil each reflect light in their own way.</p></li>
+    <li><h3>Finds</h3><p>Lakes that shrink, new building close to water, land that floods, and slopes that lost their plants and look like landslides.</p></li>
+    <li><h3>Asks a person</h3><p>Every find goes to a private review desk. A person looks at the pictures and confirms or rejects it. Only then can a report be prepared for the right office.</p></li>
+  </ol>
+
+  <h2>Where the machine learning runs</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Part</th><th>What does the work</th><th>Which computer</th></tr></thead>
+    <tbody>
+      <tr><td>Photo check on this site</td><td>CLIP, an image model by OpenAI, with a small classifier trained for Avlokan on top</td><td>Yours. The model is downloaded to your phone or laptop and the photo stays there</td></tr>
+      <tr><td>3D map of any place</td><td>Slope and water-flow calculations, no learning</td><td>Yours, in the browser</td></tr>
+      <tr><td>Daily warnings, rain and news</td><td>Python program, rain compared with five past monsoons, no learning</td><td>GitHub's, every six hours</td></tr>
+      <tr><td>Lakes, floods and landslides</td><td>Light and terrain measurements with fixed rules, no learning</td><td>The project's laptop. The pictures come from Microsoft Planetary Computer</td></tr>
+      <tr><td>City growth</td><td>Impact Observatory's yearly land-cover map, made by their deep-learning model</td><td>Theirs. Avlokan compares the years on the laptop</td></tr>
+    </tbody>
+  </table></div>
+  <p>There is no paid server. Nothing you type or upload here is sent to Avlokan. Place searches go to Open-Meteo, and map tiles come from AWS and EOX.</p>
+
+  <h2>How it was tested</h2>
+  <p>A method that can't find a disaster everyone knows about shouldn't be trusted on a new one. So the landslide finder has to find two that were already mapped by others.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Test</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><a href="explore.html#wayanad">Wayanad, 30 July 2024</a></td><td>Found, 4 m from the published position, with no other place marked in the area</td></tr>
+      <tr><td><a href="explore.html#dharali">Dharali, 5 August 2025</a></td><td>Found, 83 m from the published position, along with 6 other places. The method was improved using this case, so it's a weaker test</td></tr>
+      <tr><td>Unusual rain before 7 deadly landslides, 2022 to 2025</td><td>Flagged as unusual before 5 of the 7, and very unusual before 2. It would have missed 2 completely</td></tr>
+      <tr><td>Photo check</td><td id="phototest">PHOTO_RESULT</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What it can't do</h2>
+  <ul class="plain">
+    <li>It can't predict when or where a slope will fall.</li>
+    <li>It can't see through monsoon cloud with ordinary pictures, so a new slide may stay hidden for days or weeks.</li>
+    <li>It can't see anything smaller than about 20 to 30 m, such as a cracked wall or a small cut behind a house.</li>
+    <li>It doesn't issue warnings. In India only the official agencies do, and this site passes theirs on.</li>
+    <li>Finds that nobody has checked are not shown here.</li>
+  </ul>
+
+  <h2>Who made it</h2>
+  <p>Shreyansh Nandan Shukla, a B.Tech student of AI and machine learning at VIT Bhopal University. The <a href="https://github.com/shreyanshnshukla/avlokan">code is on GitHub</a>, including the tests.</p>
+  <h3 style="margin-top:2rem">Data and tools</h3>
+  <p class="note">Copernicus Sentinel-1 and Sentinel-2 (ESA). Copernicus DEM. JRC Global Surface Water. Land cover by Impact Observatory and Esri, CC BY 4.0. Terrain Tiles on AWS by Mapzen, from SRTM and other public sources. <a href="https://s2maps.eu">Sentinel-2 cloudless 2024</a> by EOX IT Services GmbH, CC BY-NC-SA 4.0, contains modified Copernicus Sentinel data 2024. Weather and place search by Open-Meteo, CC BY 4.0. Earthquakes by USGS. Warnings by SACHET, NDMA. Headlines through GDELT and the publishers' own feeds. CLIP by OpenAI, MIT licence. three.js, transformers.js, Leaflet. Typefaces: Anek by Ek Type.</p>
+</div></section>
