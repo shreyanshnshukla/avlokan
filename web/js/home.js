@@ -23,7 +23,10 @@ async function hero() {
     pin("Where it broke away", ...d.about.way[2]);
     pin("Mundakkai", 0.535, 0.535); pin("Chooralmala", 0.645, 0.25);
     const line = divider(m, $("#divider"), 1);
-    line.sweep(innerWidth > 960 ? 0.66 : 0.5, 2600);
+    // It starts on the day before, crosses the slide and stops just past it.
+    m.camera.updateMatrixWorld();
+    const edge = Math.min(...d.about.way.map(([u, v]) => (m.point(u, v).project(m.camera).x + 1) / 2));
+    line.sweep(Math.max(edge - 0.035, 0.08), 3200);
     window.relief = m;
   } catch (e) {
     console.warn(e);
