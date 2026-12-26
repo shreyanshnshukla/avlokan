@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avlokan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 8q7-7 14 0q-7 7-14 0z' fill='%231f6fa8'/><circle cx='8' cy='8' r='2.4' fill='white'/></svg>">
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/panel.css">
+<header class="top">
+  <h1><span lang="hi">अवलोकन</span> Avlokan</h1>
+  <nav id="places" aria-label="Places"></nav>
+</header>
+<main>
+  <section class="field" aria-label="Map and timeline">
+    <div id="map"></div>
+    <div id="swipe" hidden><input id="swipe-at" type="range" min="0" max="1000" value="500" aria-label="Slide between the two pictures"></div>
+    <div id="controls"></div>
+    <div id="strip"></div>
+  </section>
+  <aside id="sheet" aria-live="polite"></aside>
+</main>
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/panel.js"></script>
+</html>

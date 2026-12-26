@@ -79,7 +79,7 @@ def train(
             scaler.scale(loss).backward()
             scaler.step(opt)
             scaler.update()
-            tot += float(loss) * len(x)
+            tot += loss.item() * len(x)
         sched.step()
         model.eval()
         inter = union = 0

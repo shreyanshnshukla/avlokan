@@ -1,0 +1,12 @@
+@font-face{font-family:Anek;src:url(fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%}
+body{margin:0;background:#fff;color:#1a2b31;font:400 11.5pt/1.5 Anek,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 24px}
+header{border-bottom:2px solid #1f6fa8;padding-bottom:12px}
+header p{margin:0;color:#55676c}h1{margin:2px 0;font-size:26pt;line-height:1.15;font-weight:600;font-stretch:88%}
+h2{font-size:13pt;font-weight:600;margin:24px 0 4px}p{margin:4px 0}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px 16px;margin:20px 0}dt{color:#55676c}dd{margin:0}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;break-inside:avoid}figure{margin:0}.pics img{width:100%;display:block}figcaption{color:#55676c}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600}td,th{border-bottom:1px solid #c3cfc9;padding:6px 10px 6px 0;vertical-align:top}
+.draft{border:2px solid #c8372d;color:#c8372d;padding:8px 12px;margin:0 0 20px;font-weight:600}
+footer{margin-top:28px;color:#55676c;font-size:10pt}
+@media print{main{padding:0;max-width:none}}

@@ -35,14 +35,18 @@ def parse_years(s):
 
 
 def reference_grid(aoi, composites: Path):
-    """Reuse a composite's grid so flood layers line up with Phases 2-3."""
-    from avlokan.geo import load_layers
+    """(grid, background picture). Uses the latest composite if there is one;
+    the grid is the same either way, so layers line up with Phases 2-3."""
+    from avlokan.config import DATA
+    from avlokan.geo import Grid, load_layers
+    from avlokan.viz.maps import rgb_from_bands
 
     files = sorted(composites.glob(f"{aoi.key}_*.npz"))
-    if not files:
-        return None, None
-    grid, layers = load_layers(files[-1])
-    return grid, layers
+    if files:
+        grid, layers = load_layers(files[-1])
+        return grid, rgb_from_bands(layers)
+    grid = Grid.for_aoi(aoi, DATA.crs, DATA.resolution_m)
+    return grid, np.full((*grid.shape, 3), 0.35)
 
 
 def main() -> int:
@@ -61,15 +65,11 @@ def main() -> int:
     from avlokan.flood.risk import (GUIDANCE, load_dem, relative_elevation, risk_classes, risk_score,
                                     slope_deg)
     from avlokan.flood.sar import FloodCounter, despeckle, flood_from_water, iter_vv_db, sar_water, search_s1
-    from avlokan.geo import save_layers
-    from avlokan.viz.maps import plot_flood, plot_risk, rgb_from_bands
+    from avlokan.geo import load_layers, save_layers
+    from avlokan.viz.maps import plot_flood, plot_risk
 
     aoi = get_area(a.area)
-    grid, layers = reference_grid(aoi, Path(a.composites))
-    if grid is None:
-        print(f"Build at least one composite first: python scripts/build_composites.py --area {a.area} --years 2021")
-        return 1
-    rgb = rgb_from_bands(layers)
+    grid, rgb = reference_grid(aoi, Path(a.composites))
     out = Path(a.out) / aoi.key / "flood"
     out.mkdir(parents=True, exist_ok=True)
 
@@ -101,12 +101,24 @@ def main() -> int:
             print(f"{year}: no Sentinel-1 scenes")
             continue
         n0 = fc.scenes
-        for day, db in iter_vv_db(items, grid):
-            obs = np.isfinite(db)
-            if obs.mean() < 0.5:
-                continue  # scene only clips the edge of the area
-            water, _ = sar_water(despeckle(db), a.method, a.threshold)
-            fc.add(flood_from_water(water, permanent), obs)
+        # One small file per radar pass: an interrupted run picks up from here.
+        # The settings are in the folder name so changing them starts fresh.
+        cache = out / "passes" / f"{a.method}_{a.threshold:g}"
+        for day in sorted({it.datetime.date() for it in items}):
+            path = cache / f"{day}.npz"
+            if not path.exists():
+                print(f"  radar pass {day}")
+                todays = [it for it in items if it.datetime.date() == day]
+                parts = [db for _, db in iter_vv_db(todays, grid)]
+                db = parts[0]
+                for extra in parts[1:]:
+                    db = np.where(np.isfinite(db), db, extra)
+                water, _ = sar_water(despeckle(db), a.method, a.threshold)
+                save_layers(path, grid, flood=flood_from_water(water, permanent), observed=np.isfinite(db))
+            _, one = load_layers(path)
+            if one["observed"].mean() < 0.5:
+                continue  # pass only clips the edge of the area
+            fc.add(one["flood"], one["observed"])
         print(f"{year}: {fc.scenes - n0} monsoon scenes used")
     if fc.scenes == 0:
         print("No usable scenes; can't build flood history.")
@@ -133,8 +145,6 @@ def main() -> int:
     }
     cpath = Path(a.out) / aoi.key / "construction" / "construction.npz"
     if cpath.exists():  # Phase 2 link: how much recent construction sits in high-risk zones
-        from avlokan.geo import load_layers
-
         cg, c = load_layers(cpath)
         if cg.shape == grid.shape:
             new = c["first_built_year"] > 0

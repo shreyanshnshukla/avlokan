@@ -8,7 +8,7 @@ turned into coordinates, and lined up with other layers.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +61,16 @@ class Grid:
     @classmethod
     def from_json(cls, d: dict) -> "Grid":
         return cls(crs=d["crs"], transform=tuple(d["transform"]), shape=tuple(d["shape"]))
+
+    @classmethod
+    def for_aoi(cls, aoi, crs: str = "EPSG:32643", res: float = 10.0) -> "Grid":
+        """The analysis grid of an area, without downloading anything. Same
+        snapping as odc.stac.load(bbox=..., crs=..., resolution=...)."""
+        from odc.geo.geobox import GeoBox
+        from odc.geo.geom import box
+
+        b = box(*aoi.bbox, "EPSG:4326").to_crs(crs).boundingbox
+        return cls.from_geobox(GeoBox.from_bbox(b, resolution=res))
 
     @classmethod
     def from_geobox(cls, gbox) -> "Grid":

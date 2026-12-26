@@ -82,7 +82,7 @@ def test_new_construction_needs_to_persist():
     assert t.set_index("year").loc[2021, "new_construction_ha"] == 0.01
 
 
-def test_unet_shapes_and_seamless_inference():
+def test_unet_shapes_and_tiles_land_in_place():
     torch = pytest.importorskip("torch")
     from avlokan.construction.model import UNet, dice_bce_loss
     from avlokan.construction.train import predict_probability
@@ -92,8 +92,14 @@ def test_unet_shapes_and_seamless_inference():
     y = torch.zeros(2, 64, 64)
     assert m(x).shape == (2, 64, 64)
     assert torch.isfinite(dice_bce_loss(m(x), y, torch.ones_like(y, dtype=torch.bool)))
-    p = predict_probability(m, np.zeros((6, 150, 170), "float32"), "cpu", tile=64, overlap=8)
-    assert p.shape == (150, 170) and np.ptp(p) < 1e-4          # constant input -> no tile seams
+
+    class Echo(torch.nn.Module):          # output = input, so any misplaced tile shows up
+        def forward(self, t):
+            return t[:, 0]
+
+    img = np.random.default_rng(0).normal(size=(6, 150, 170)).astype("float32")
+    p = predict_probability(Echo(), img, "cpu", tile=64, overlap=8)
+    assert np.allclose(p, 1 / (1 + np.exp(-img[0])), atol=1e-5)
 
 
 # ---------- Phase 3 ----------

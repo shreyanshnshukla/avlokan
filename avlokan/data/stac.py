@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
+import numpy as np
 import planetary_computer
 import planetary_computer.sas
 import pystac_client
@@ -111,15 +112,13 @@ def _geobox(like):
     return like
 
 
-def load_jrc_occurrence(aoi: AOI, like) -> "np.ndarray":
+def load_jrc_occurrence(aoi: AOI, like) -> np.ndarray:
     """JRC Global Surface Water occurrence (% of months with water since
     1984), resampled onto the exact grid of `like` (our Sentinel-2 stack).
 
     It's 30 m data, so lake edges are a little blocky at our 10 m grid;
     fine for a boundary, not for edge-level detail.
     """
-    import numpy as np
-
     catalog = open_catalog()
     items = list(catalog.search(collections=[JRC_COLLECTION], bbox=aoi.bbox).items())
     if not items:

@@ -11,7 +11,30 @@ landslides) and gives officials an admin panel to review findings and act.
 It runs on free Sentinel satellite data, so it's affordable for the
 tier-2 cities that don't have a monitoring system today.
 
-> Status: **Phase 1 — water bodies** (Indore). See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: Sirpur Lake surveyed 2017-2026 on real imagery. City-wide
+> construction, encroachment and flood code is tested but still needs its
+> first real run. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## The panel
+
+```bash
+python scripts/panel.py          # opens http://localhost:8017
+```
+
+Swipe between satellite pictures, read nine years of a lake as one stripe per
+clear satellite pass, and review alerts. Each alert compares a season only with
+the same season in earlier years. A person must confirm a finding, with a name
+and a note, before its report can be marked as sent. Nothing is ever sent
+automatically, and every decision is kept in `outputs/panel/decisions.db`.
+
+There are no logins yet, so the panel only answers on this computer.
+
+```bash
+python scripts/lake_timeline.py --lake sirpur   # a picture for every season
+python scripts/run_city.py                      # construction, encroachment, floods
+```
+
+Both can be stopped and rerun; they pick up where they left off.
 
 ---
 
@@ -69,7 +92,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
-pytest -q          # should print 12 passed
+pytest -q          # all should pass
 ```
 
 On Windows, if `rasterio` fails to install with pip, install it via conda
@@ -118,46 +141,32 @@ Or open the walkthrough notebook:
 [notebooks/01_water_bodies_indore.ipynb](notebooks/01_water_bodies_indore.ipynb).
 It runs offline on synthetic data first, then on real imagery.
 
-## Phases 2-4 (built, first real runs pending)
+## Phases 2-4: the city
 
-All three work on a city grid (Indore, ~24 x 24 km) and share yearly
-cloud-free composites, so build those first.
+`python scripts/run_city.py` runs the quick route for Indore (about 24 x 24 km):
+
+| Step | How | Output in `outputs/indore/` |
+|---|---|---|
+| New construction, 2017-2023 | Published 10 m yearly land cover | `construction/` |
+| Construction near water | Water bodies + buffer, and your own `zones/` | `encroachment/flags.csv` |
+| Flood history and risk | Sentinel-1 radar + Copernicus elevation | `flood/` |
+
+New construction must still be there a year later to count. Flags are
+candidates for review, never findings of illegality, and the 30 m buffer is a
+working value, not a legal one.
+
+**Our own model, for 2024 onwards.** The land cover stops at 2023. The U-Net
+learns from ESA WorldCover 2021 and can map any year:
 
 ```bash
-pip install -r requirements.txt            # adds scipy
-python scripts/build_composites.py --area indore --years 2019-2026
-```
-
-**Phase 2: construction detection.** A U-Net learns "what built-up looks
-like" from ESA WorldCover 2021 labels, then maps built-up land for every
-year. New construction must persist a year to count (no flicker).
-
-```bash
-pip install -r requirements-ml.txt         # PyTorch; read the file first (large download)
+python scripts/build_composites.py --area indore --years 2021,2024,2026   # 8 clearest days per year
+pip install -r requirements-ml.txt                                       # read the file first
 python scripts/p2_make_dataset.py --area indore --year 2021
 python scripts/p2_train.py --data data/p2/indore_2021.npz
-python scripts/p2_detect_change.py --area indore --years 2019-2026
-# no GPU / no PyTorch yet? rule-based baseline:
-python scripts/p2_detect_change.py --area indore --years 2019-2026 --method index
+python scripts/p2_detect_change.py --area indore --years 2021,2024,2026
 ```
 
-**Phase 3: encroachment.** New construction inside restricted zones (every
-water body + buffer, automatically; plus your own zones from `zones/`)
-becomes a flag with location, size, first-seen year and confidence.
-Flags are candidates for review, never findings of illegality.
-
-```bash
-python scripts/p3_flag_encroachment.py --area indore
-```
-
-**Phase 4: floods.** Sentinel-1 radar sees through monsoon clouds. Flood
-history (how often each place flooded, 2019 onwards) plus terrain gives a
-screening risk map with prevention guidance per risk level.
-
-```bash
-python scripts/p4_flood.py --area indore --years 2019-2026
-python scripts/p4_flood.py --area indore --event 2025-08-14   # one event
-```
+One flood event: `python scripts/p4_flood.py --area indore --event 2025-08-14`
 
 ## Project layout
 
@@ -175,6 +184,7 @@ avlokan/
   construction/        Phase 2: labels, patches, U-Net, training, change
   encroachment/        Phase 3: zones, flags
   flood/               Phase 4: radar flood mapping, terrain risk
+  panel/               Phases 8-9: alerts, decision log, reports, web page
 scripts/               command-line entry points (p2_*, p3_*, p4_* per phase)
 zones/                 your restricted-zone GeoJSON files (Phase 3)
 notebooks/             walkthroughs
@@ -192,7 +202,14 @@ docs/ROADMAP.md        all phases
 - Area is what the satellite sees as open water. Lakes covered in weeds
   or hyacinth read as smaller than their actual extent.
 
+- The Sirpur outline is where water was recorded since 1984. The western marsh,
+  always under plants, falls outside it, so "lake extent" can't show loss there.
+
 ## Data credits
+
+Land cover: Impact Observatory, Microsoft and Esri, 10m Annual Land Use Land
+Cover, CC BY 4.0. Panel background: Esri World Imagery. Map library: Leaflet.
+Typeface: Anek by Ek Type, OFL.
 
 Contains modified Copernicus Sentinel data, accessed via Microsoft Planetary
 Computer.

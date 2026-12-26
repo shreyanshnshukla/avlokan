@@ -10,7 +10,7 @@ extend it.
 - [ ] Scheduled refresh every few days (Azure Functions)
 - [ ] Geospatial database for detections and zones (PostGIS)
 
-## Phase 1 — Water bodies  ← current
+## Phase 1 — Water bodies
 - [x] Water detection (MNDWI, fixed/Otsu), lake-aware cloud filtering
 - [x] Area time series, seasonal peaks/lows, trend per year, before/after maps
 - [x] First real run (Sirpur, 2023-2026): 158 scenes, pipeline works end to end
@@ -22,10 +22,13 @@ extend it.
 - [x] Compared `lake` vs `fixed` on 2017-2026: fixed misses dark water in dry months
       (2023 pre-monsoon low 6.3 vs 25.8 ha). `lake` is now the default.
 - [x] Summaries measured inside the lake boundary, medians instead of maxima
-- [ ] Finding to verify on the ground: open water down, extent flat, vegetation share
-      up to ~55% (2022). Natural marsh vs hyacinth can't be told apart from space.
+- [x] Finding (Sirpur, 2017-2026): plants took over in 2022-23 (55% of the lake after the
+      2022 monsoon, 73% in summer 2023), then receded to 19% by October 2026. Summers are
+      still drier: 45 ha of open water in 2024-26 against 61 ha in 2017-19.
+- [ ] Check that on the ground. Hyacinth and natural marsh look the same from space.
+- [ ] Better lake outline: JRC misses the western marsh, so extent can't show loss there
 - [x] Sirpur box verified; [ ] other lakes
-- [ ] Alert when a lake is below its normal size for the season
+- [x] Alert when a lake is below its normal size for the season, judged on earlier years only
 - [ ] Validate against known figures (Ramsar/municipal records)
 
 ## Shared
@@ -36,6 +39,8 @@ extend it.
 - [x] U-Net (sized for RTX 3050), Dice+BCE, early stopping on val IoU
 - [x] Sliding-window inference; rule-based (NDBI) baseline for comparison
 - [x] Change detection with persistence; new construction per year; map
+- [x] Quick route: published yearly land cover, 2017-2023
+- [x] Resumable composites from the 8 clearest days
 - [ ] First real training run on Indore; beat the index baseline
 - [ ] Azure ML for larger runs; growth per ward
 
@@ -63,15 +68,17 @@ extend it.
 - [ ] Urban heat islands, air pollution (NO₂), crop stress, fires
 
 ## Phase 7 — Prevention and caution engine
+- [x] Plain-language briefing built only from measured numbers
 - [ ] Risk score per area; caution advice per zone; pre-monsoon reports
 - [ ] **Sanjaya**: AI assistant in the panel that explains findings in plain language (Azure OpenAI)
 
 ## Phase 8 — Admin panel
-- [ ] Map with layers, before/after slider, timeline
-- [ ] Alert queue: review, approve, dismiss
-- [ ] Dashboards; roles (admin, reviewer, department official)
+- [x] Map with layers, before/after slider, timeline
+- [x] Alert queue: check, confirm, dismiss, with a permanent record
+- [ ] Logins and roles, needed before it goes online (admin, reviewer, department official)
 
 ## Phase 9 — Official notifications (human-approved only)
+- [x] Printable report and email draft, only after someone confirms
 - [ ] Report: before/after images, coordinates, dates, area, confidence
 - [ ] Route to the right department; email/SMS; status tracking
 
