@@ -272,6 +272,8 @@ async function openAlert(id) {
   if (a.pictures) {
     const [l, r] = a.pictures.map((d) => site.frames.findIndex((f) => f.date === d));
     if (l >= 0 && r >= 0) { shown.left = l; shown.right = r; drawPictures(); drawControls(); }
+    if (way) way.remove();
+    way = a.way.length > 1 ? L.polyline(a.way, { color: "#7fd3ff", weight: 2.5, dashArray: "5 5" }).bindTooltip("Where water and debris run from here").addTo(markers) : null;
     map.fitBounds(L.latLngBounds([[a.lat, a.lon], a.foot]).pad(0.6), { maxZoom: 16 });
   }
   drawAlert(a);
@@ -354,7 +356,7 @@ function drawPlaces() {
     el("option", { value: "" }, more.length === 1 ? "1 more lake" : `${more.length} more lakes`), ...more.map((p) => el("option", { value: p.key }, p.name))) : null;
   $("places").replaceChildren(...[...sites.filter((p) => !more.includes(p)).map(tab), pick].filter(Boolean));
 }
-let markers = L.layerGroup().addTo(map);
+let markers = L.layerGroup().addTo(map), way = null;
 async function openSite(key) {
   try { site = await api(`/api/sites/${key}`); } catch (e) { return fail(e); }
   overlays.forEach((o) => o.remove());

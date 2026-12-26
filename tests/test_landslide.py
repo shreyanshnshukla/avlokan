@@ -67,6 +67,26 @@ def test_snow_water_and_an_unchanged_hill_are_not_slides():
     assert look(after)[0][0] == [] and look(land())[0][0] == []
 
 
+def test_debris_is_followed_down_the_stream_to_the_homes():
+    # A hillside draining into a gentle valley that runs north, as at Mundakkai.
+    dem = (np.where(XX < 130, 900 - XX * 6.0, 100 + np.abs(XX - 150) * 1.0) + YY * 0.3).astype("float32")
+    after = land()
+    scar = (np.abs(YY - 200) < 6) & (XX > 60) & (XX < 100)
+    run = (np.abs(XX - 150) < 4) & (YY > 40) & (YY < 190)            # 3% grade: too flat to be a slide
+    elsewhere = (np.abs(XX - 200) < 4) & (YY > 40) & (YY < 190)      # bare ground off the stream
+    for m in (scar, run, elsewhere):
+        bare(after, m)
+    homes = (np.abs(XX - 156) < 3) & (YY > 60) & (YY < 70)
+    (alone, _), _ = look(after, dem=dem, built=homes)
+    assert len(alone) == 1 and alone[0]["built_near_ha"] == 0
+    loss, _, _ = detect.plant_loss(land(), after)
+    got, labels = detect.follow(alone, look(after, dem=dem)[0][1], loss, dem, GRID, homes)
+    assert len(got) == 1 and labels[100, 150] == 1 and labels[100, 200] == 0
+    s = got[0]
+    assert s["debris_ha"] == pytest.approx(run.sum() / 100, rel=.05) and 1300 < s["run_m"] < 2700
+    assert s["path_built_ha"] > 0 and s["built_near_ha"] > 0 and s["foot_lat"] > s["lat"]
+
+
 def test_steep_ground_counts_only_above_homes():
     homes = (np.abs(YY - 100) < 5) & (np.abs(XX - 60) < 3)
     m = detect.steep_above_homes(HILL, slope_deg(HILL, 10.0), homes, GRID)
@@ -88,7 +108,7 @@ def weather(url, params):
         mm = np.full(264, 0.2)
         if i == 0:
             mm[180:220] = 8.0
-        out.append({"hourly": {"time": [x.isoformat() for x in t], "precipitation": list(mm)}})
+        out.append({"hourly": {"time": [x.isoformat() for x in t], "rain": list(mm), "showers": [0.0] * 264, "snowfall": [9.0] * 264}})
     return out
 
 
@@ -115,11 +135,13 @@ def hills(tmp_path):
     write_index(d / "pictures", [save_frame(d / "pictures", x, pic, g, mark) for x in ("2023-12-01", "2024-12-01", "2025-12-20", "2026-12-20")])
     lon, lat = g.pixel_to_lonlat(400, 410)
     row = dict(n=1, area_ha=3.2, fall_m=210, length_m=400, slope_deg=33, drop=.5, evidence="strong", lat=lat, lon=lon,
-               foot_lat=lat - .003, foot_lon=lon, built_near_ha=.4, to_built_m=90)
+               foot_lat=lat - .003, foot_lon=lon, built_near_ha=.4, to_built_m=90,
+               debris_ha=1.0, run_m=900, path_built_ha=2.0, first_built_m=300)
     pd.DataFrame([row | dict(run="latest", before="2025-12-20", after="2026-10-01", after_last="2026-12-20"),
                   row | dict(run="latest", n=2, lat=lat + .01, area_ha=9, built_near_ha=0, before="2025-12-20", after="2026-10-01", after_last="2026-12-20"),
                   row | dict(run="test", before="2023-12-01", after="2024-08-10", after_last="2024-12-01")]).to_csv(d / "slides.csv", index=False)
     save_layers(d / "slides.npz", g, latest_slides=(mark[..., 3] > 0).astype("int16"), steep_above_homes=np.zeros(g.shape, bool))
+    (d / "ways.json").write_text(json.dumps({"latest-1": [[lat, lon], [lat - .003, lon]]}))
     (d / "summary.json").write_text(json.dumps({"place": "wayanad", "runs": {
         "test": {"event": "Wayanad landslide, 30 July 2024", "source": "x", "passed": True, "hit": 1, "found": 5, "nearest_km": .01},
         "latest": {"before": ["2025-10-01", "2025-12-20"], "after": ["2026-10-01", "2026-12-20"], "found": 2, "seen": .97}}}))
@@ -133,7 +155,7 @@ def decide(c, i, status, note="Looked at both pictures; the scar crosses the roa
 def test_nothing_leaves_unconfirmed_and_a_past_disaster_never_does(hills):
     s = hills.get("/api/sites/wayanad").json()
     near, far, old = s["alerts"]
-    assert near["measures"][3]["value"] == .4 and far["measures"][0]["value"] == 9     # homes come before size
+    assert near["measures"][3]["value"] == .4 and far["measures"][0]["value"] == 10 and len(near["way"]) == 2     # homes come before size
     assert old["past"] and "2 possible new landslides" in s["briefing"]["headline"]
     assert hills.get(f"/pack/{near['id']}.eml").status_code == 409
     decide(hills, old["id"], "confirmed")

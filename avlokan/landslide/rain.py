@@ -89,14 +89,15 @@ def learn(path: Path, get=_get, today: date | None = None, log=print) -> dict:
 
 def fetch_forecast(points=RAIN_POINTS, get=_get) -> list[dict]:
     body = get(FORECAST, {"latitude": ",".join(str(p.lat) for p in points), "longitude": ",".join(str(p.lon) for p in points),
-                          "hourly": "precipitation", "past_days": 7, "forecast_days": 4, "timezone": "Asia/Kolkata"})
+                          "hourly": "rain,showers", "past_days": 7, "forecast_days": 4, "timezone": "Asia/Kolkata"})
     return body if isinstance(body, list) else [body]
 
 
 def assess(point, answer: dict, levels: dict, now: datetime) -> dict:
     """The most unusual rain from a day ago to three days ahead."""
     t = pd.to_datetime(answer["hourly"]["time"])
-    mm = np.nan_to_num(np.asarray(answer["hourly"]["precipitation"], float))
+    # Rain only: winter snow in the high Himalaya loads no slope with water today.
+    mm = sum(np.nan_to_num(np.asarray(answer["hourly"][k], float)) for k in ("rain", "showers"))
     tot = totals(mm)
     here = pd.Timestamp(now.astimezone(IST).replace(tzinfo=None))
     ahead = np.asarray((t > here - pd.Timedelta(hours=24)) & (t <= here + pd.Timedelta(hours=72)))

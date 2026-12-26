@@ -68,7 +68,7 @@ def main() -> int:
     from avlokan.construction.landcover import YEARS, load_landcover
     from avlokan.flood.risk import load_dem, slope_deg
     from avlokan.geo import Grid, load_layers, save_layers
-    from avlokan.landslide.detect import find_slides, plant_loss, steep_above_homes
+    from avlokan.landslide.detect import find_slides, follow, plant_loss, steep_above_homes
     from avlokan.landslide.places import EVENTS, HILLS
     from avlokan.panel.frames import save_frame, write_index
     from avlokan.places import km
@@ -99,7 +99,7 @@ def main() -> int:
     start = today - timedelta(days=LATEST_WINDOW)
     runs.append(("latest", (shift_year(start, -1), shift_year(today, -1)), (start, today)))
 
-    total, n, seen = len(runs) * 10, 0, set()
+    total, n, seen = 14 * (len(runs) - 1) + 10, 0, set()
 
     def progress(day):
         nonlocal n
@@ -108,12 +108,14 @@ def main() -> int:
 
     frames, rows, layers, summary = [], [], {}, {"place": a.place, "runs": {}}
     for name, before_w, after_w in runs:
-        before, after = picture(aoi, *before_w, cache, progress), picture(aoi, *after_w, cache, progress)
+        # A disaster season is a cloudy one, so the test looks at more images.
+        looks = 7 if name == "test" else 5
+        before, after = (picture(aoi, *w, cache, progress, looks) for w in (before_w, after_w))
         if before is None or after is None:
             print(f"{name}: no usable images in one of the two periods", flush=True)
             continue
         loss, drop, shift = plant_loss(before[0], after[0])
-        slides, labels = find_slides(loss, drop, dem, slope, grid, built)
+        slides, labels = follow(*find_slides(loss, drop, dem, slope, grid, built), loss, dem, grid, built)
         seen_share = float(np.isfinite(after[0]["B08"] + before[0]["B08"]).mean())
         info = {"before": [str(before[1]), str(before[2])], "after": [str(after[1]), str(after[2])],
                 "images": [before[3], after[3]], "found": len(slides), "seen": round(seen_share, 3),
@@ -151,8 +153,10 @@ def main() -> int:
     write_index(out / "pictures", frames)
     layers["steep_above_homes"] = steep_above_homes(dem, slope, built, grid)
     save_layers(out / "slides.npz", grid, **layers)
+    ways = {f"{r['run']}-{r['n']}": r.pop("way") for r in rows}
+    (out / "ways.json").write_text(json.dumps(ways), encoding="utf-8")
     cols = ["run", "n", "area_ha", "fall_m", "length_m", "slope_deg", "drop", "evidence", "lat", "lon", "foot_lat", "foot_lon",
-            "built_near_ha", "to_built_m", "before", "after", "after_last"]
+            "built_near_ha", "to_built_m", "debris_ha", "run_m", "path_built_ha", "first_built_m", "before", "after", "after_last"]
     pd.DataFrame(rows, columns=cols).to_csv(out / "slides.csv", index=False)
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))

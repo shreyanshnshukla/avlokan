@@ -24,7 +24,7 @@ from ..config import AREAS, LAKES
 from ..landslide.places import EVENTS, HILLS
 from ..offices import offices
 from ..outlook import lake_outlook
-from ..places import lakes
+from ..places import km, lakes
 from . import alerts as rules
 from . import report as reports
 from .briefing import hills_briefing, lake_briefing, rain_briefing
@@ -310,7 +310,7 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
             folder, wanted = hill_folder(a["site"]) / "landslide" / "pictures", a["pictures"]
             by = {f["date"]: f for f in frames_for(a["site"])}
             mid = [(a["lat"] + a["foot"][0]) / 2, (a["lon"] + a["foot"][1]) / 2]
-            frames = [{"date": d, "src": dispatch.close_up(folder, by[d], *mid, a["length_m"] * .65 + 300, marks=i == 1)}
+            frames = [{"date": d, "src": dispatch.close_up(folder, by[d], *mid, km(a["lat"], a["lon"], *a["foot"]) * 600 + 350, marks=i == 1)}
                       for i, d in enumerate(wanted) if d in by]
         else:
             frames = report_frames(a, frames_for(a["site"]))

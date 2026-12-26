@@ -134,25 +134,35 @@ def landslide_alerts(site: str, name: str, folder: Path) -> list[dict]:
     df = pd.read_csv(path)
     summary = json.loads((folder / "landslide" / "summary.json").read_text(encoding="utf-8"))
     test = summary["runs"].get("test", {})
+    p = folder / "landslide" / "ways.json"
+    ways = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     out = []
+
+    def value(r, name):
+        v = getattr(r, name, 0.0)
+        return 0.0 if v is None or pd.isna(v) else float(v)
+
     for r in df.itertuples():
         known = r.run == "test"
         if known and not (test.get("passed") and r.n == test.get("hit")):
             continue
-        near = 0.0 if pd.isna(r.built_near_ha) else float(r.built_near_ha)
+        near, below, run = value(r, "built_near_ha"), value(r, "path_built_ha"), value(r, "run_m")
+        size = float(r.area_ha) + value(r, "debris_ha")
+        way = ways.get(f"{r.run}-{r.n}", [])
         seen = pd.Timestamp(r.after)
         out.append({
             "id": f"{site}-slide-{r.lat:.3f}-{r.lon:.3f}-{seen.year}" + ("-test" if known else ""),
             "kind": "landslide", "site": site, "place": name, "lat": float(r.lat), "lon": float(r.lon),
-            "title": test["event"] if known else f"Possible landslide, {r.area_ha:,.1f} ha",
+            "title": test["event"] if known else f"Possible landslide, {size:,.1f} ha",
             "evidence": r.evidence, "year": int(seen.year), "season": None,
             "period": "known disaster, used as a test" if known else f"new since {seen - pd.DateOffset(years=1):%B %Y}",
             "first_date": None, "last_date": None, "past": known, "source": test.get("source") if known else None,
             "pictures": [r.before, r.after_last], "length_m": float(r.length_m),
-            "foot": [float(r.foot_lat), float(r.foot_lon)],
+            "foot": [float(r.foot_lat), float(r.foot_lon)], "way": way,
             # Near homes first, then strong evidence, then size.
-            "severity": round((2 if near > 0 else 0) + {"strong": 1, "fair": .5}.get(r.evidence, 0) + min(float(r.area_ha), 50) / 100, 3),
+            "severity": round((2 if near > 0 else 1 if below > 0 else 0) + {"strong": 1, "fair": .5}.get(r.evidence, 0) + min(size, 50) / 100, 3),
             "measures": [{"name": n, "unit": u, "value": v, "usual": None, "triggered": True, "years": []} for n, u, v in (
-                ("Bare ground where plants were", "ha", float(r.area_ha)), ("Top to bottom", "m", float(r.fall_m)),
-                ("Length", "m", float(r.length_m)), ("Buildings within 250 m", "ha", near))]})
+                ("Ground that lost its plants", "ha", size), ("Height it fell", "m", float(r.fall_m)),
+                ("Debris run along the stream", "m", run), ("Built-up land within 250 m", "ha", near),
+                ("Built-up land along the stream, next 8 km", "ha", below)) if v or n.startswith("Built")]})
     return out
