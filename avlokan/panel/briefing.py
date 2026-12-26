@@ -77,7 +77,7 @@ def hills_briefing(summary: dict, slides) -> dict:
     if test:
         if test["passed"]:
             hit = slides[(slides["run"] == "test") & (slides["n"] == test["hit"])].iloc[0]
-            lines.append(f"Tested on a known disaster first: {test['event']}. Avlokan found it by itself, "
+            lines.append(f"Tested on a known disaster first: {test['event']}. Avlokan found it, "
                          f"{hit['area_ha'] + hit.get('debris_ha', 0):,.0f} ha with debris followed for "
                          f"{max(hit.get('run_m', 0), hit['length_m']) / 1000:.1f} km. It marked {test['found'] - 1} other places that season.")
         else:
