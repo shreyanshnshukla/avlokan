@@ -33,11 +33,10 @@ FEEDS = {"The Landslide Blog": "https://eos.org/category/thelandslideblog/feed",
          "The Hindu, environment": "https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss",
          "The Hindu, Kerala": "https://www.thehindu.com/news/national/kerala/feeder/default.rss",
          "The Times of India": "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms",
-         "The Indian Express": "https://indianexpress.com/section/india/feed/",
          "NDTV": "https://feeds.feedburner.com/ndtvnews-india-news",
-         "Hindustan Times": "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml",
-         "The Tribune, Himachal": "https://www.tribuneindia.com/news/state/himachal/feed"}
-AGENT = {"User-Agent": "Avlokan/1.0 (student project; +https://github.com/shreyanshnshukla/avlokan)"}
+         "Hindustan Times": "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml"}
+AGENT = {"User-Agent": "Avlokan/1.0 (student project; +https://github.com/shreyanshnshukla/avlokan)",
+         "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, application/json;q=0.9, */*;q=0.5"}
 KEEP_DAYS = 60
 
 STATES = ["Andaman and Nicobar", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Delhi", "Goa",
