@@ -40,7 +40,7 @@ def shift_year(d: date, n: int) -> date:
 
 def picture(aoi, start: date, end: date, cache: Path, progress, scenes: int = 5):
     """A cloud-free picture of one period: (bands, first day, last day, images)."""
-    from avlokan.data.composite import composite_from_files, fetch_scene, select_scenes
+    from avlokan.data.composite import composite_from_files, fetch_scene, greenest, select_scenes
     from avlokan.data.stac import search_scenes
 
     chosen = select_scenes(search_scenes(aoi, start, end, max_cloud=60), aoi.bbox, scenes)
@@ -55,6 +55,7 @@ def picture(aoi, start: date, end: date, cache: Path, progress, scenes: int = 5)
     if len(paths) == 1:
         paths = paths * 2  # the median needs two looks; one image counts for both
     bands, _ = composite_from_files(paths, BANDS)
+    bands["GREEN"] = greenest(paths)
     return bands, days[0], days[-1], len(days)
 
 

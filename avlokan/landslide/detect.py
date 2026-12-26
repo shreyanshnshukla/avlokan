@@ -39,7 +39,8 @@ def greenness(bands: dict) -> np.ndarray:
 def plant_loss(before: dict, after: dict) -> tuple[np.ndarray, np.ndarray, float]:
     """(loss mask, drop, seasonal shift). The scene's own median change is
     taken off first: a drier year makes everything a little less green."""
-    b, a = greenness(before), greenness(after)
+    # "GREEN" is the best greenness of the period, when whole images were at hand.
+    b, a = (p["GREEN"] if "GREEN" in p else greenness(p) for p in (before, after))
     seen = np.isfinite(b) & np.isfinite(a)
     green = seen & (b >= MIN_BEFORE)
     shift = float(np.median((b - a)[green])) if green.any() else 0.0

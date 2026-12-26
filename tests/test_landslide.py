@@ -87,6 +87,15 @@ def test_debris_is_followed_down_the_stream_to_the_homes():
     assert s["path_built_ha"] > 0 and s["built_near_ha"] > 0 and s["foot_lat"] > s["lat"]
 
 
+def test_new_snow_that_melts_again_is_not_a_slide():
+    after = land()
+    m = (np.abs(YY - 100) < 8) & (XX > 30) & (XX < 100)
+    bare(after, m)                                                   # bare on average...
+    assert len(look(after)[0][0]) == 1
+    after["GREEN"] = detect.greenness(land())                        # ...but green in one of the images
+    assert look(after)[0][0] == []
+
+
 def test_steep_ground_counts_only_above_homes():
     homes = (np.abs(YY - 100) < 5) & (np.abs(XX - 60) < 3)
     m = detect.steep_above_homes(HILL, slope_deg(HILL, 10.0), homes, GRID)

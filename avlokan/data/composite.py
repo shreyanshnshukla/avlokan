@@ -125,6 +125,22 @@ def composite_from_files(paths, bands=COMPOSITE_BANDS, block_rows: int = 512) ->
     return out, count
 
 
+def greenest(paths) -> np.ndarray:
+    """The highest greenness any clear image of the period shows. A new scar
+    stays bare in every image; snow, haze or a shadow is gone in the next."""
+    from ..processing.indices import normalized_difference, to_reflectance
+    from ..processing.water import clear_mask
+
+    best = None
+    for p in paths:
+        with np.load(p) as z:
+            pb = float(z["__baseline__"])
+            red, nir = (np.asarray(to_reflectance(z[k].astype("float32"), pb)) for k in ("B04", "B08"))
+            v = np.where(clear_mask(z["SCL"]) & (z["B04"] > 0), normalized_difference(nir, red), np.nan)
+        best = v if best is None else np.fmax(best, v)
+    return best.astype("float32")
+
+
 def yearly_composite(aoi, year: int, season=DRY_SEASON, max_cloud: float = 40.0, max_scenes: int = 8,
                      cache_dir="outputs/composites/scenes", keep_scenes: bool = False, log=print):
     """Search, download and composite one year.
