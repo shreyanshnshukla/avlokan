@@ -31,6 +31,14 @@ def main() -> int:
     except ImportError as e:
         print(f"{e}. Run: pip install -r requirements.txt")
         return 1
+    import socket
+
+    with socket.socket() as probe:
+        if probe.connect_ex(("127.0.0.1", a.port)) == 0:  # started twice: show the one that's running
+            print("Avlokan is already running. Opening it.")
+            if not a.no_browser:
+                webbrowser.open(f"http://localhost:{a.port}")
+            return 0
     state = Path(a.outputs[-1]) / "panel"
     app = create_app([Path(o) for o in a.outputs], state / "decisions.db", state / "cache")
     url = f"http://localhost:{a.port}"

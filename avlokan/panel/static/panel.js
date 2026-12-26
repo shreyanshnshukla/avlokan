@@ -16,10 +16,12 @@ const svg = (tag, attrs = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
+const STATIC = window.AVLOKAN || null;       // a published, read-only copy carries its data with it
 const api = async (path, options) => {
+  if (STATIC) return STATIC.answers[path] ?? Promise.reject(new Error("Not part of this copy."));
   let r;
   try { r = await fetch(path, options); }
-  catch { throw new Error("The panel has stopped. Start it again with: python scripts/panel.py"); }
+  catch { throw new Error("The panel has stopped. Start Avlokan again, then reload this page."); }
   const body = await r.json();
   if (!r.ok) throw new Error(body.error || "That request didn't work.");
   return body;
@@ -37,9 +39,10 @@ let sites = [], site = null, picked = null, shown = { left: 0, right: 0, classes
 // ---- map ----
 const map = L.map("map", { zoomControl: false, zoomSnap: 0.25 });
 map.attributionControl.setPrefix(false);
+map.attributionControl.addAttribution("Contains modified Copernicus Sentinel data. Water outline: JRC. Land cover: Impact Observatory, Microsoft, Esri.");
 L.control.zoom({ position: "topright" }).addTo(map);
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  { maxZoom: 18, attribution: "Background: Esri, Maxar, Earthstar Geographics. Contains modified Copernicus Sentinel data." }).addTo(map);
+if (!STATIC?.plain) L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 18, attribution: "Background: Esri, Maxar, Earthstar Geographics." }).addTo(map);
 map.createPane("left").style.zIndex = 350;
 map.createPane("right").style.zIndex = 360;
 map.createPane("layers").style.zIndex = 370;
@@ -55,7 +58,7 @@ map.on("move zoom zoomend moveend resize viewreset", clip);
 $("swipe-at").addEventListener("input", (e) => { swipeAt = e.target.value / 1000; $("swipe").style.setProperty("--at", `${swipeAt * 100}%`); clip(); });
 new ResizeObserver(() => map.invalidateSize({ animate: false })).observe($("map"));
 
-const file = (name) => `/files/${site.key}/${name}`;
+const file = (name) => STATIC ? `files/${site.key}/${name}` : `/files/${site.key}/${name}`;
 function drawPictures() {
   overlays.forEach((o) => o.remove());
   overlays = [];
@@ -82,7 +85,6 @@ function drawControls() {
     }, ...site.frames.map((f, i) => el("option", { value: i, selected: i === shown[side] }, nice(f.date)))));
     box.append(chooser("left", "Left"), chooser("right", "Right"));
     if (site.frames.some((f) => f.classes)) box.append(el("label", {}, el("input", { type: "checkbox", checked: shown.classes, on: { change: (e) => { shown.classes = e.target.checked; drawPictures(); } } }), "Show what was detected"));
-    else box.append(el("span", { className: "small push" }, "For a picture of every season, run ", el("code", {}, site.frame_command)));
   }
   site.layers.forEach((l) => {
     const layer = L.imageOverlay(file(l.file), l.bounds, { pane: "layers" });
@@ -155,7 +157,7 @@ const statusTag = (s) => el("span", { className: `status ${s}` }, STATUS[s]);
 function alertList(items, limit = 60) {
   const ul = el("ul", { className: "alerts" });
   const add = (from, to) => items.slice(from, to).forEach((a) => ul.append(el("li", {}, el("button", { on: { click: () => openAlert(a.id) } },
-    el("strong", {}, a.title), statusTag(a.status), el("small", {}, a.period[0].toUpperCase() + a.period.slice(1))))));
+    el("strong", {}, a.title), STATIC ? el("span") : statusTag(a.status), el("small", {}, a.period[0].toUpperCase() + a.period.slice(1))))));
   add(0, limit);
   if (items.length <= limit) return ul;
   const more = el("button", { className: "quiet", style: "margin-top:12px", on: { click: () => { add(limit, items.length); more.remove(); } } }, `Show the other ${items.length - limit}`);
@@ -166,20 +168,79 @@ function drawList() {
   const s = $("sheet"), b = site.briefing;
   const undecided = (a) => a.status === "new" || a.status === "checking" || a.status === "confirmed" || a.status === "sent";
   const now = site.alerts.filter((a) => !a.past && undecided(a)), past = site.alerts.filter((a) => a.past && undecided(a)), done = site.alerts.filter((a) => !undecided(a));
-  s.replaceChildren(el("h2", {}, b ? b.headline : site.name));
-  if (b) b.lines.forEach((l) => s.append(el("p", {}, l)));
-  if (!site.command) {
+  if (!site.ready) {
+    s.replaceChildren(...[el("h2", {}, `${site.name} hasn't been surveyed yet`),
+      site.checked || site.kind === "city" ? null : el("p", {}, "Its position came from public sources. Check that the lake sits inside the white frame on the map before you start."),
+      el("p", {}, site.kind === "city" ? "A survey maps new construction since 2017, flags what is close to water, and builds a flood history from radar." : "A survey measures every clear satellite image since 2017, one at a time."),
+      el("p", {}, "You can stop at any point. The next start carries on from there."), surveyBox()].filter(Boolean));
+  } else {
+    s.replaceChildren(el("h2", {}, b ? b.headline : site.name));
+    if (b) b.lines.forEach((l) => s.append(el("p", {}, l)));
+    if (site.latest || site.kind === "city") s.append(surveyBox());
+    if (site.outlook) s.append(outlook(site.outlook));
     s.append(el("h3", {}, "Needs attention"), now.length ? alertList(now) : el("p", { className: "by" }, "Nothing right now."));
     if (past.length) s.append(el("h3", {}, "Earlier, from the record"), el("p", { className: "more", style: "margin:0 0 10px" }, "What the same rules would have raised at the time, using only what was known then."), alertList(past));
     if (done.length) s.append(el("h3", {}, "Closed"), alertList(done));
   }
-  else {
-    s.replaceChildren(...[el("h2", {}, `${site.name} hasn't been surveyed yet`),
-      site.checked || site.kind === "city" ? null : el("p", {}, "Its position is approximate. Check that the lake sits inside the white frame on the map first."),
-      el("p", {}, (site.checked || site.kind === "city" ? "Run" : "Then run") + " this in the project folder and reload the page:"), command(site.command)].filter(Boolean));
-  }
   s.scrollTop = 0;
   drawStrip();
+}
+function outlook(o) {
+  const past = o.years, max = Math.max(o.high, ...past.map((y) => y[1])) * 1.2, pc = (v) => `${v / max * 100}%`;
+  const verdict = o.expected < 0.9 * o.usual ? "less than usual" : o.expected > 1.1 * o.usual ? "more than usual" : "about usual";
+  return el("section", { className: "outlook" + (o.warn ? " warn" : "") }, el("h3", {}, `Outlook for summer ${o.year}`),
+    el("p", { style: "margin:0" }, el("b", {}, `About ${Math.round(o.expected)} ha of open water, ${verdict}.`), ` Could be anywhere from ${Math.round(o.low)} to ${Math.round(o.high)} ha.`),
+    el("div", { className: "years", role: "img", "aria-label": past.map(([y, v]) => `${y}: ${v} ha`).join(", ") + `, ${o.year} expected: ${o.expected} ha` },
+      ...past.map(([, v]) => el("span", { style: `height:${pc(v)}` }, el("em", {}, Math.round(v)))),
+      el("span", { className: "guess", style: `height:${pc(o.expected)}` }, el("i", { style: `bottom:${o.low / o.expected * 100}%;height:${(o.high - o.low) / o.expected * 100}%` }))),
+    el("div", { className: "yearlabels" }, ...past.map(([y]) => el("span", {}, `'${String(y).slice(2)}`)), el("span", {}, `'${String(o.year).slice(2)}`)),
+    el("p", { className: "more" }, `Worked out from the ${Math.round(o.from_ha)} ha measured ${o.from}. Tested on ${o.tested_on} past summers, it was off by ${Math.round(o.miss)} ha on average; assuming a usual summer was off by ${Math.round(o.plain_miss)}. The range is its biggest miss so far.${o.from === "after the monsoon" ? " Winter images will narrow it down." : ""}`));
+}
+
+// ---- surveys ----
+let job = null, polling = null;
+function surveyBox() {
+  const box = el("div", { className: "survey", id: "survey" });
+  fillSurvey(box);
+  return box;
+}
+function fillSurvey(box = $("survey")) {
+  if (!box) return;
+  const mine = job && job.site === site.key, running = job?.status === "running";
+  const error = (e) => box.append(el("p", { className: "error", role: "alert" }, e.message));
+  const send = (path, body) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const start = async () => { try { job = (await send("/api/survey", { site: site.key })).job; fillSurvey(); watch(); } catch (e) { error(e); } };
+  const label = !site.ready ? (site.kind === "city" ? "Survey the city" : "Survey this lake") : site.kind === "city" ? "Run the survey again" : "Get new images";
+  const latest = site.latest ? el("p", { className: "small" }, `Latest image: ${nice(site.latest)}`) : null;
+  if (STATIC) return box.replaceChildren(...[latest].filter(Boolean));
+  if (mine && running) {
+    const n = job.of ? `${job.done} of ${job.of}` : "";
+    box.replaceChildren(el("p", { style: "margin:0" }, el("b", {}, job.doing), n ? `, ${n}` : ""),
+      el("progress", job.of ? { max: job.of, value: job.done, "aria-label": job.doing } : { "aria-label": job.doing }),
+      el("p", { className: "small", style: "margin-top:4px" }, job.steps > 1 ? `Step ${job.step} of ${job.steps}. ` : "", job.tail.at(-1) || "Starting"),
+      el("div", { className: "actions" }, el("button", { on: { click: async () => { try { job = (await send("/api/survey/stop", {})).job; fillSurvey(); } catch (e) { error(e); } } } }, "Stop")));
+    return;
+  }
+  const parts = [latest];
+  if (mine && job.status === "failed") parts.push(el("p", { className: "error" }, job.why), el("p", {}, "What it had finished is saved."),
+    el("details", {}, el("summary", {}, "Technical details"), el("pre", {}, job.tail.join("\n"))));
+  if (mine && job.status === "stopped") parts.push(el("p", {}, "Stopped. What it had finished is saved."));
+  if (mine && job.status === "done") parts.push(el("p", {}, "Up to date."));
+  parts.push(el("div", { className: "actions" }, el("button", { className: site.ready ? "" : "main", disabled: running, on: { click: start } }, mine && job.status === "failed" ? "Try again" : mine && job.status === "stopped" ? "Continue" : label)));
+  if (running) parts.push(el("p", { className: "small" }, `${job.name} is being surveyed. One place at a time.`));
+  box.replaceChildren(...parts.filter(Boolean));
+}
+function watch() {
+  if (polling || STATIC) return;
+  polling = setInterval(async () => {
+    try { job = (await api("/api/survey")).job; } catch (e) { clearInterval(polling); polling = null; return fail(e); }
+    if (job?.status === "running") return fillSurvey();
+    clearInterval(polling);
+    polling = null;
+    await loadSites();
+    // Don't pull the page away from someone in the middle of writing a note.
+    if (job && site.key === job.site && !picked) openSite(site.key); else { drawPlaces(); fillSurvey(); }
+  }, 1500);
 }
 function measure(m) {
   const box = el("div", { className: "measure", style: `--c:${COLOUR[m.name] || "var(--mark)"}` },
@@ -209,6 +270,7 @@ function drawAlert(a) {
   s.replaceChildren(...[el("button", { className: "back", on: { click: drawList } }, `All of ${site.name}`),
     el("h2", {}, a.title), el("p", { className: "by" }, `${a.place}, ${a.period}`), ...a.measures.map(measure),
     el("p", {}, a.basis), a.zone ? el("p", {}, `Zone: ${a.zone}.`) : null, el("p", { className: "more" }, a.limits)].filter(Boolean));
+  if (STATIC) return void (s.scrollTop = 0);
   const err = el("p", { className: "error", role: "alert", hidden: true });
   const name = el("input", { value: memory.get("avlokan-name"), autocomplete: "name", maxLength: 80, required: true });
   const note = el("textarea", { maxLength: 2000, placeholder: "What did you check, and what did you find?" });
@@ -237,7 +299,7 @@ function drawAlert(a) {
 // ---- places ----
 const loadSites = async () => (sites = await api("/api/sites"));
 function drawPlaces() {
-  $("places").replaceChildren(...sites.map((p) => el("button", { className: p.ready ? "ready" : "", "aria-current": site?.key === p.key, title: p.ready ? "" : "Not surveyed yet", on: { click: () => { location.hash = p.key; } } }, p.name, p.open ? el("b", { title: `${p.open} open` }, p.open) : null)));
+  $("places").replaceChildren(...sites.map((p) => el("button", { className: p.ready ? "ready" : "", "aria-current": site?.key === p.key, title: p.ready ? "" : "Not surveyed yet", hidden: !!STATIC && !p.ready, on: { click: () => { location.hash = p.key; } } }, p.name, p.open ? el("b", { title: `${p.open} open` }, p.open) : null)));
 }
 let markers = L.layerGroup().addTo(map);
 async function openSite(key) {
@@ -251,16 +313,12 @@ async function openSite(key) {
   drawControls();
   drawList();
   for (const a of site.alerts) if (a.kind === "encroachment") L.circleMarker([a.lat, a.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: "#c8372d", fillOpacity: 1 }).bindTooltip(`${a.title}, ${a.period}`).on("click", () => openAlert(a.id)).addTo(markers);
-  if (site.command) L.rectangle(site.bounds, { color: "#fff", weight: 2, fill: false }).addTo(markers);
+  if (!site.ready) L.rectangle(site.bounds, { color: "#fff", weight: 2, fill: false }).addTo(markers);
   map.invalidateSize({ animate: false });
   map.fitBounds(site.bounds, { animate: false, padding: [0, 0] });
-}
-function command(text) {
-  const b = el("button", { on: { click: async () => { try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { getSelection().selectAllChildren(b.previousSibling); } } } }, "Copy");
-  return el("div", { className: "command" }, el("code", {}, text), b);
 }
 const fail = (e) => $("sheet").replaceChildren(el("h2", {}, "Something went wrong"), el("p", {}, e.message));
 const fromHash = () => { const k = location.hash.slice(1); openSite(sites.some((s) => s.key === k) ? k : (sites.find((s) => s.ready) || sites[0]).key); };
 addEventListener("hashchange", fromHash);
 addEventListener("resize", () => site && drawStrip());
-loadSites().then(fromHash).catch(fail);
+loadSites().then(async () => { if (!STATIC) { job = (await api("/api/survey")).job; if (job?.status === "running") watch(); } fromHash(); }).catch(fail);

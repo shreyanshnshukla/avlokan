@@ -107,7 +107,7 @@ def client(tmp_path):
 def test_review_flow_through_the_api(client):
     sites = {s["key"]: s for s in client.get("/api/sites").json()}
     assert sites["sirpur"]["ready"] and sites["sirpur"]["open"] == 1 and not sites["bilawali"]["ready"]
-    assert "run_water_timeseries" in client.get("/api/sites/bilawali").json()["command"]
+    assert client.get("/api/sites/bilawali").json()["ready"] is False
     aid = client.get("/api/sites/sirpur").json()["alerts"][0]["id"]
     url = f"/api/alerts/{aid}/decisions"
     assert "Draft" in client.get(f"/report/{aid}").text
@@ -157,3 +157,109 @@ def test_pictures_recovered_from_an_existing_run(tmp_path, monkeypatch):
     got = import_before_after(tmp_path, LAKES["sirpur"])
     assert [f["date"] for f in got] == ["2019-10-01", "2019-10-31"]
     assert (tmp_path / "timeline" / got[0]["rgb"]).exists()
+
+
+# ---- outlook ----
+
+def yearly(pairs):
+    """pairs: {summer year: (water after the previous monsoon, water that summer)}"""
+    rows = []
+    for y, (before, summer) in pairs.items():
+        rows.append(dict(season_year=y - 1, season="post_monsoon", open_ha=before, veg_share=0.1, scenes=5))
+        if summer is not None:
+            rows.append(dict(season_year=y, season="pre_monsoon", open_ha=summer, veg_share=0.1, scenes=5))
+    return pd.DataFrame(rows)
+
+
+def test_outlook_follows_a_real_pattern():
+    from avlokan.outlook import lake_outlook
+    wet = [80, 60, 75, 50, 70, 40, 65, 55]
+    past = {2018 + i: (w, w - 20 + (i % 3)) for i, w in enumerate(wet)}
+    o = lake_outlook(yearly(past | {2026: (45, None)}), 88)
+    assert o["year"] == 2026 and abs(o["expected"] - 26) < 2 and o["warn"]
+    assert o["miss"] < o["plain_miss"] and o["low"] <= o["expected"] <= o["high"]
+    # Nothing about later years can leak in: the same call without them agrees.
+    assert lake_outlook(yearly(past | {2026: (45, None)}), 88) == o
+
+
+def test_outlook_stays_silent_without_skill_or_history():
+    from avlokan.outlook import lake_outlook
+    r = np.random.default_rng(5)
+    noise = {2010 + i: (r.uniform(40, 80), r.uniform(20, 70)) for i in range(12)}
+    assert lake_outlook(yearly(noise | {2022: (60, None)}), 88) is None
+    assert lake_outlook(yearly({2020: (80, 60), 2021: (60, 40), 2022: (50, None)}), 88) is None
+    assert lake_outlook(yearly({2018 + i: (60 + i, 40 + i) for i in range(8)}), 88) is None   # summer already measured
+
+
+# ---- surveys started from the page ----
+
+def wait(client, status, seconds=10):
+    import time
+    for _ in range(int(seconds * 20)):
+        j = client.get("/api/survey").json()["job"]
+        if j["status"] != "running":
+            break
+        time.sleep(0.05)
+    assert j["status"] == status, j
+    return j
+
+
+def make(tmp_path, code):
+    import sys
+
+    from avlokan.panel.jobs import Jobs
+    jobs = Jobs([tmp_path], tmp_path / "logs", planner=lambda *a: [("Counting", [sys.executable, "-u", "-c", code])])
+    return TestClient(create_app([tmp_path], tmp_path / "d.db", tmp_path / "cache", jobs))
+
+
+def test_survey_reports_progress_and_finishes(tmp_path):
+    c = make(tmp_path, "print('1/3  a'); print('3/3  c')")
+    assert c.post("/api/survey", json={"site": "sirpur"}).json()["job"]["status"] == "running"
+    j = wait(c, "done")
+    assert (j["done"], j["of"]) == (3, 3) and j["tail"][-1] == "3/3  c"
+
+
+def test_survey_failure_shows_why_and_can_be_retried(tmp_path):
+    c = make(tmp_path, "raise SystemExit('no internet')")
+    c.post("/api/survey", json={"site": "sirpur"})
+    j = wait(c, "failed")
+    assert "no internet" in j["tail"][-1] and j["why"]
+    from avlokan.panel.jobs import explain
+    assert "disk" in explain(["OSError: [Errno 28] No space left on device"])
+    assert "internet" in explain(["APIError: HTTPSConnectionPool(host='x'): Max retries exceeded"])
+    assert c.post("/api/survey", json={"site": "sirpur"}).status_code == 200
+
+
+def test_one_survey_at_a_time_and_stop_really_stops(tmp_path):
+    import time
+    marker = tmp_path / "alive"
+    child = f"import time,pathlib\nwhile True: pathlib.Path({str(marker)!r}).write_text(str(time.time())); time.sleep(.05)"
+    c = make(tmp_path, f"import subprocess,sys; print('1/9'); subprocess.run([sys.executable,'-c',{child!r}])")
+    c.post("/api/survey", json={"site": "sirpur"})
+    assert c.post("/api/survey", json={"site": "bilawali"}).status_code == 409
+    for _ in range(100):
+        if marker.exists():
+            break
+        time.sleep(0.05)
+    c.post("/api/survey/stop", json={})
+    wait(c, "stopped")
+    time.sleep(0.3)
+    before = marker.read_text()
+    time.sleep(0.3)
+    assert marker.read_text() == before          # the grandchild is gone too
+
+
+def test_only_known_places_can_be_surveyed(client):
+    assert client.post("/api/survey", json={"site": "; rm -rf /"}).status_code == 404
+    assert client.post("/api/survey", content="site=sirpur").status_code == 415
+
+
+def test_read_only_copy_has_the_data_and_no_names(client, tmp_path):
+    from avlokan.panel.export import export
+    aid = client.get("/api/sites/sirpur").json()["alerts"][0]["id"]
+    client.post(f"/api/alerts/{aid}/decisions", json={"status": "confirmed", "person": "Asha Verma", "note": "private"})
+    out = tmp_path / "site"
+    r = export([tmp_path / "outputs_lake", tmp_path / "outputs"], out)
+    assert r["places"] == ["Sirpur Lake", "Indore city"] and (out / "files/indore/construction.png").exists()
+    text = "".join(f.read_text(encoding="utf-8") for f in out.glob("*.*"))
+    assert "Asha" not in text and aid in text and '"/static' not in text

@@ -83,15 +83,25 @@ def load_stack(items, aoi: AOI, bands=DATA.bands) -> xr.Dataset:
     return ds.assign_coords(processing_baseline=("time", pb))
 
 
-def refresh_asset_tokens() -> None:
-    """Drop cached SAS tokens so the next `sign` mints a full-life one.
+_tokens_since = 0.0
+
+
+def refresh_asset_tokens(max_age_s: float = 900) -> None:
+    """Drop cached SAS tokens once they're a quarter of an hour old, so the
+    next `sign` mints a full-life one.
 
     Planetary Computer's tokens live ~45 minutes and its cache only replaces
     one with under a minute left, which is not enough to finish a read that
-    takes several minutes. Call this before re-building a load, so a job that
-    runs longer than one token keeps reading with a valid one.
+    takes several minutes. Call this before each load. It does nothing while
+    the tokens are young, because asking for a new one per image would run
+    into the service's rate limit.
     """
-    planetary_computer.sas.TOKEN_CACHE.clear()
+    import time
+
+    global _tokens_since
+    if time.monotonic() - _tokens_since > max_age_s or not _tokens_since:
+        planetary_computer.sas.TOKEN_CACHE.clear()
+        _tokens_since = time.monotonic()
 
 
 def fresh_stack(items, aoi: AOI, bands=DATA.bands) -> xr.Dataset:

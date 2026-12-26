@@ -29,7 +29,7 @@ def main() -> int:
     p.add_argument("--method", choices=["fixed", "otsu", "lake"], default="lake",
                    help="lake (default) = strict 0.0 outside the lake; inside it, index > -0.15 or classifier says water, never vegetation. Falls back to fixed without the JRC boundary.")
     p.add_argument("--threshold", type=float, default=0.0)
-    p.add_argument("--out", default="outputs")
+    p.add_argument("--out", default="outputs_lake")
     p.add_argument("--no-jrc", action="store_true",
                    help="don't use the JRC lake boundary; build it from this run's own history")
     p.add_argument("--show-bbox", action="store_true", help="print the AOI box as GeoJSON and exit")
@@ -49,8 +49,18 @@ def main() -> int:
         return 0
 
     from avlokan.pipeline import run_lake
+    from avlokan.survey import NoLakeHere, update_lake
 
     for k in keys:
+        if a.method == "lake" and a.index == "mndwi" and a.threshold == 0 and not a.no_jrc:
+            # The normal route: keeps what is already measured, fetches the rest.
+            try:
+                r = update_lake(LAKES[k], a.out, a.start, a.end, log=lambda m: print(m, flush=True))
+            except NoLakeHere as e:
+                print(e)
+                return 1
+            print(f"{r['name']}: {r['scenes_usable']} clear images, {r['first_date']} to {r['last_date']}")
+            continue
         report = run_lake(LAKES[k], a.start, a.end, a.out, use_jrc=not a.no_jrc,
                           index=a.index, method=a.method, threshold=a.threshold)
         print(json.dumps(report, indent=2))

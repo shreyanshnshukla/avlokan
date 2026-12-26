@@ -15,26 +15,27 @@ tier-2 cities that don't have a monitoring system today.
 > construction, encroachment and flood code is tested but still needs its
 > first real run. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## The panel
+## Start it
 
-```bash
-python scripts/panel.py          # opens http://localhost:8017
-```
+**Windows:** double-click `start.bat`. It sets itself up the first time, then
+opens the panel. Anywhere else: `pip install -r requirements.txt`, then
+`python scripts/panel.py`.
 
-Swipe between satellite pictures, read nine years of a lake as one stripe per
-clear satellite pass, and review alerts. Each alert compares a season only with
-the same season in earlier years. A person must confirm a finding, with a name
-and a note, before its report can be marked as sent. Nothing is ever sent
-automatically, and every decision is kept in `outputs/panel/decisions.db`.
+From the panel you can:
 
-There are no logins yet, so the panel only answers on this computer.
+- **Survey a place** with one button, watch it progress, stop and continue later.
+  For a lake already surveyed, *Get new images* fetches only what is new.
+- **Compare** dated satellite pictures, and read nine years of a lake as one
+  stripe per clear satellite image.
+- **Review alerts.** Each compares a season only with the same season in earlier
+  years. A person must confirm a finding, with a name and a note, before its
+  report can be marked as sent. Nothing is ever sent automatically.
+- **See the outlook for next summer**, with how far off it has been before. It
+  is only shown for a lake where it clearly beats assuming a usual summer.
 
-```bash
-python scripts/lake_timeline.py --lake sirpur   # a picture for every season
-python scripts/run_city.py                      # construction, encroachment, floods
-```
-
-Both can be stopped and rerun; they pick up where they left off.
+There are no logins, so the panel only answers on this computer. To show it to
+people, `python scripts/export_site.py` writes a read-only copy to `site/` that
+any web host can serve; reviewers' names and notes are left out.
 
 ---
 

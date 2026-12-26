@@ -180,3 +180,43 @@ def test_composite_uses_clearest_days_and_resumes(world, monkeypatch):
     assert np.allclose(bands["B02"], 0.08) and np.allclose(bands["B08"], 0.25)
     assert count[10, 10] == 2 and count[200, 200] == 3             # cloud masked where it was
     assert not Path("cache/testville_2025").exists()
+
+
+def test_lake_survey_measures_like_the_original_and_only_fetches_new(world, monkeypatch):
+    """Image-by-image results must equal the all-at-once pipeline's, since the
+    two get mixed when an old record is updated."""
+    from avlokan.analysis.timeseries import water_timeseries
+    from avlokan.data import stac
+    from avlokan.processing.lake import boundary_from_jrc
+    from avlokan.survey import NoLakeHere, update_lake
+
+    s2 = world["sentinel-2-l2a"]
+    logs = []
+    r = update_lake(AREA, "o", "2025-01-01", "2025-12-31", log=logs.append)
+    assert r["scenes_total"] == 3 and r["method"] == "lake"          # the 35% cloudy one isn't fetched
+    got = pd.read_csv("o/testville/water_timeseries.csv", parse_dates=["date"])
+    items = stac.dedupe_by_day(stac.search_scenes(AREA, "2025-01-01", "2025-12-31"))
+    ref = water_timeseries(stac.load_stack(items, AREA), method="lake",
+                           lake_boundary=boundary_from_jrc(stac.load_jrc_occurrence(AREA, GRID)))
+    pd.testing.assert_frame_equal(got, ref.reset_index(drop=True), check_dtype=False)
+
+    fetched, real = [], stac.fresh_stack
+    monkeypatch.setattr(stac, "fresh_stack", lambda it, *a, **k: (fetched.append(it[0].id), real(it, *a, **k))[1])
+    late = s2[0].clone()
+    late.id, late.datetime = "s2_new", datetime(2025, 3, 2, 5, 20, tzinfo=timezone.utc)
+    s2.append(late)
+    assert update_lake(AREA, "o", "2025-01-01", "2025-12-31", log=logs.append)["scenes_total"] == 4
+    assert fetched == ["s2_new"]
+
+    # One broken image is reported and skipped, and the rest are kept.
+    bad = late.clone()
+    bad.id, bad.datetime = "s2_bad", datetime(2025, 3, 7, 5, 20, tzinfo=timezone.utc)
+    bad.assets["B03"].href = "/gone.tif"
+    s2.append(bad)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert update_lake(AREA, "o", "2025-01-01", "2025-12-31", log=logs.append)["scenes_total"] == 4
+    assert any("failed" in m for m in logs)
+
+    dry = AOI("nolake", "No lake", 22.7030, 75.8060, 0.002)
+    with pytest.raises(NoLakeHere):
+        update_lake(dry, "o", "2025-01-01", "2025-12-31", log=logs.append)

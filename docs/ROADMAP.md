@@ -68,6 +68,9 @@ extend it.
 - [ ] Urban heat islands, air pollution (NO₂), crop stress, fires
 
 ## Phase 7 — Prevention and caution engine
+- [x] Outlook for next summer's open water. Sirpur, each summer predicted from the others: off by 12 ha
+      from post-monsoon water and 9 ha from winter water, against 19 ha for assuming a usual summer. Replayed
+      as it would have run, it warned before 2023 and 2026 but missed 2025.
 - [x] Plain-language briefing built only from measured numbers
 - [ ] Risk score per area; caution advice per zone; pre-monsoon reports
 - [ ] **Sanjaya**: AI assistant in the panel that explains findings in plain language (Azure OpenAI)
@@ -75,6 +78,8 @@ extend it.
 ## Phase 8 — Admin panel
 - [x] Map with layers, before/after slider, timeline
 - [x] Alert queue: check, confirm, dismiss, with a permanent record
+- [x] Surveys and updates started from the panel; only new images are fetched
+- [x] Read-only copy for sharing
 - [ ] Logins and roles, needed before it goes online (admin, reviewer, department official)
 
 ## Phase 9 — Official notifications (human-approved only)

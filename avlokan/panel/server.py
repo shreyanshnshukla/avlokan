@@ -7,20 +7,23 @@ internet needs accounts first.
 from __future__ import annotations
 
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..config import AREAS, LAKES
+from ..outlook import lake_outlook
 from . import alerts as rules
 from . import report as reports
 from .briefing import lake_briefing
 from .frames import import_before_after, read_index
+from .jobs import Busy, Jobs
 from .overlays import city_layers
 from .store import NEEDS_NOTE, NEXT, Refused, Store
 
@@ -31,6 +34,10 @@ class Decision(BaseModel):
     status: str
     person: str
     note: str = ""
+
+
+class Survey(BaseModel):
+    site: str
 
 
 def read_series(path: Path) -> pd.DataFrame:
@@ -68,8 +75,15 @@ def report_frames(a: dict, frames: list[dict]) -> list[dict]:
     return before[:1] + [now]
 
 
-def create_app(roots: list[Path], db: Path, cache: Path) -> FastAPI:
-    app = FastAPI(title="Avlokan", docs_url=None, redoc_url=None, openapi_url=None)
+def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = None) -> FastAPI:
+    jobs = jobs or Jobs(roots, cache.parent)
+
+    @asynccontextmanager
+    async def life(_):
+        yield
+        jobs.stop()  # closing the panel shouldn't leave a survey running unseen
+
+    app = FastAPI(title="Avlokan", docs_url=None, redoc_url=None, openapi_url=None, lifespan=life)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
     store = Store(db)
     roots = [Path(r) for r in roots]
@@ -127,11 +141,11 @@ def create_app(roots: list[Path], db: Path, cache: Path) -> FastAPI:
         x0, y0, x1, y1 = aoi.bbox
         out = {"key": key, "name": aoi.name, "kind": "lake" if key in LAKES else "city", "checked": aoi.verified,
                "bounds": [[y0, x0], [y1, x1]], "alerts": site_alerts(key), "frames": [], "layers": [], "series": [],
-               "briefing": None, "command": None}
+               "briefing": None, "ready": True, "outlook": None, "latest": None}
         if key in LAKES:
             d = lake_folder(roots, key)
             if d is None:
-                out["command"] = f"python scripts/run_water_timeseries.py --lake {key} --start 2017-01-01"
+                out["ready"] = False
                 return out
             ts = read_series(d / "water_timeseries.csv")
             rep = json.loads((d / "report.json").read_text(encoding="utf-8"))
@@ -142,11 +156,12 @@ def create_app(roots: list[Path], db: Path, cache: Path) -> FastAPI:
             out["images"] = {"total": len(ts), "used": len(ok)}
             out["briefing"] = lake_briefing(aoi.name, ts, rep.get("lake_boundary_ha"))
             out["frames"] = frames_for(key)
-            out["frame_command"] = f"python scripts/lake_timeline.py --lake {key}"
+            out["outlook"] = lake_outlook(rules.seasons_table(ts), rep.get("lake_boundary_ha"))
+            out["latest"] = str(ts["date"].max().date()) if len(ts) else None
         else:
             d = area_folder(key)
             if d is None:
-                out["command"] = f"python scripts/run_city.py --area {key}"
+                out["ready"] = False
                 return out
             out["layers"] = city_layers(d, cache / key)
             s = d / "construction" / "summary.json"
@@ -166,12 +181,31 @@ def create_app(roots: list[Path], db: Path, cache: Path) -> FastAPI:
                     "finding": reports.finding(a), "basis": reports.basis(a), "limits": reports.LIMITS[a["kind"]],
                     "department": reports.DEPARTMENT[a["kind"]], "ask": reports.ASK[a["kind"]]}
 
-    @app.post("/api/alerts/{alert_id}/decisions")
-    def decide(alert_id: str, d: Decision, request: Request):
+    def json_only(request: Request):
         # A page on another site can post forms here but can't send JSON
         # without the browser asking first, so this keeps strangers out.
         if not request.headers.get("content-type", "").startswith("application/json"):
             raise HTTPException(415, "Send JSON.")
+
+    @app.get("/api/survey")
+    def survey_state():
+        return {"job": jobs.state()}
+
+    @app.post("/api/survey", dependencies=[Depends(json_only)])
+    def survey_start(s: Survey):
+        known(s.site)
+        aoi = LAKES.get(s.site) or AREAS[s.site]
+        try:
+            return {"job": jobs.start(s.site, "lake" if s.site in LAKES else "city", aoi.name)}
+        except Busy as e:
+            raise HTTPException(409, str(e)) from None
+
+    @app.post("/api/survey/stop", dependencies=[Depends(json_only)])
+    def survey_stop():
+        return {"job": jobs.stop()}
+
+    @app.post("/api/alerts/{alert_id}/decisions", dependencies=[Depends(json_only)])
+    def decide(alert_id: str, d: Decision):
         find(alert_id)
         try:
             store.record(alert_id, d.status, d.person, d.note)

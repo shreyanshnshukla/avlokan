@@ -30,7 +30,10 @@ def typical_dates(ts, seasons=("pre_monsoon", "post_monsoon")):
         g = g[g["valid_fraction"] >= max(0.97, g["valid_fraction"].max() - 0.01)] if (
             g["valid_fraction"].max() >= 0.97) else g.nlargest(1, "valid_fraction")
         out.append(g.loc[(g["open_water_ha"] - g["open_water_ha"].median()).abs().idxmin(), "date"])
-    return sorted(out)
+    clear = ts[ts["usable"] & (ts["valid_fraction"] >= 0.97)]
+    if len(clear):
+        out.append(clear["date"].max())  # and the latest one, whatever the season
+    return sorted(set(out))
 
 
 def main() -> int:
@@ -55,7 +58,8 @@ def main() -> int:
     dates = typical_dates(read_series(folder / "water_timeseries.csv"))
     out = folder / "timeline"
     # Frames without detected classes came from the before/after figure; redo those.
-    frames = [f for f in read_index(out) if f.get("classes")]
+    wanted = {str(d.date()) for d in dates}
+    frames = [f for f in read_index(out) if f.get("classes") and f["date"] in wanted]
     have = {f["date"] for f in frames}
     boundary, failed = None, 0
     grid = Grid.for_aoi(aoi, DATA.crs, DATA.resolution_m)
