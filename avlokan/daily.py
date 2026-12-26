@@ -116,8 +116,16 @@ def child(e, name: str) -> str:
     return next((plain("".join(c.itertext())) for c in e if tag(c) == name), "")
 
 
+POST = re.compile(r'<a href="([^"]+)"[^>]*>(.*?)</a>.*?<span class="comments">([^<]*)</span>', re.S)
+
+
 def items(body: bytes) -> list[dict]:
-    """RSS or Atom entries, whatever their namespace."""
+    """RSS or Atom entries, whatever their namespace. SACHET serves its feed
+    already turned into a web page, so that form is read too."""
+    if b'class="comments"' in body and b"FetchXMLFile" in body:
+        text = body.decode("utf-8", "replace")
+        text = text[text.find("<dl"):]
+        return [{"title": plain(t), "link": html.unescape(u), "text": "", "by": "", "at": when(d)} for u, t, d in POST.findall(text)]
     out = []
     for e in parse(body).iter():
         if tag(e) in ("item", "entry"):
@@ -170,6 +178,8 @@ def warnings(now: datetime, get=fetch, most: int = 160) -> list[dict]:
         if c.get("status") not in (None, "", "Actual") or c.get("kind") == "Cancel" or (c.get("until") and c["until"] < now):
             continue
         title = p["title"] or c.get("title", "")
+        if c.get("title", "").isascii() and not title.isascii():
+            title = c["title"] or title                      # the same message in English, where the agency gives one
         by = c.get("by") or p["by"]
         key = (title[:140], by)
         if not title or key in seen:

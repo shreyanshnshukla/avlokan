@@ -136,13 +136,14 @@ def main() -> int:
             levels = json.loads((ROOT / "zones" / "rain_levels.json").read_text(encoding="utf-8"))
         (data / "rain_levels.json").write_text(json.dumps(levels), encoding="utf-8")
         got = collect(data, previous=last_run("today.json") | {"history": last_run("history.json")})
-        if not got["warnings"]["ok"]:      # what the feed sent instead, to mend the reader with
-            from avlokan.daily import SACHET, fetch
+        lists = got["warnings"].get("list", [])
+        if lists and not any(w["severity"] for w in lists):      # the details could not be read: keep one to see why
+            from avlokan.daily import fetch
 
             try:
-                (data / "sachet.txt").write_bytes(fetch(SACHET)[:60000])
+                (data / "cap.txt").write_bytes(fetch(lists[0]["link"])[:20000])
             except Exception as e:
-                (data / "sachet.txt").write_text(repr(e))
+                (data / "cap.txt").write_text(repr(e))
         print({k: v["ok"] for k, v in got.items() if isinstance(v, dict)}, len(got["warnings"].get("list", [])), "warnings,",
               len(got["news"].get("list", [])), "headlines")
     if a.serve:

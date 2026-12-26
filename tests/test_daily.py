@@ -80,3 +80,11 @@ def test_untidy_feeds_are_still_read_and_a_blocked_page_is_named():
     assert daily.items(b"\n\xef\xbb\xbf  " + tidy + b"\x00")[0]["title"] == "Rain & wind likely"
     with pytest.raises(ValueError, match="Request Rejected"):
         daily.items(b"<html><title>Request Rejected</title><br>")
+
+
+def test_the_national_feed_as_it_is_really_sent():
+    from pathlib import Path
+
+    got = daily.items((Path(__file__).parent / "data" / "sachet.html").read_bytes())
+    assert len(got) == 4 and all(g["at"] and "FetchXMLFile?identifier=" in g["link"] for g in got)
+    assert got[2]["title"].startswith("Moderate Thunderstorms with Hail") and daily.state_of(got[2]["title"]) == "Punjab"
