@@ -58,3 +58,10 @@ def test_only_published_disasters_are_in_3d(site):
 def test_nothing_private_is_published(site):
     text = " ".join(p.read_text(encoding="utf-8", errors="ignore") for p in site.rglob("*") if p.suffix in (".html", ".js", ".json", ".css") and p.name != "three.js")
     assert "/api/" not in text.replace("/api/events", "") and not re.search(r"[\w.]+@[\w.]+\.(?:in|com)", text)
+
+
+def test_the_photo_classifier_is_whole():
+    h = json.loads((ROOT / "web" / "photo" / "head.json").read_text())
+    assert [len(w) for w in h["weights"]] == [512] * len(h["classes"]) and len(h["bias"]) == 4 and 0.5 < h["sure"] < 0.95
+    js = (ROOT / "web" / "js" / "photo.js").read_text()
+    assert all(f"  {c}: {{ name:" in js for c in h["classes"])
