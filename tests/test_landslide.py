@@ -108,7 +108,7 @@ def weather(url, params):
         mm = np.full(264, 0.2)
         if i == 0:
             mm[180:220] = 8.0
-        out.append({"hourly": {"time": [x.isoformat() for x in t], "rain": list(mm), "showers": [0.0] * 264, "snowfall": [9.0] * 264}})
+        out.append({"hourly": {"time": [x.isoformat() for x in t], "precipitation": list(mm + 10.0), "snowfall": [7.0] * 264}})
     return out
 
 

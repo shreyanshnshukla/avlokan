@@ -66,7 +66,9 @@ def hills_briefing(summary: dict, slides) -> dict:
         homes = int((slides[slides["run"] == "latest"]["built_near_ha"].fillna(0) > 0).sum()) if n else 0
         head = "No new landslides seen." if n == 0 else f"{n} possible new landslide{'s' if n > 1 else ''} to check."
         if n:
-            lines.append(f"{homes if homes else 'None'} of them {'is' if homes == 1 else 'are'} within 250 m of buildings. "
+            where = (("It is" if homes else "It isn't") if n == 1 else f"{homes} of them are" if homes > 1 else
+                     "One of them is" if homes else "None of them is")
+            lines.append(f"{where} within 250 m of built-up land. "
                          "New roads, quarries and cleared plantations can look the same, so check each one before you act.")
         lines.append(f"Compares pictures up to {nice(new['before'][1])} with pictures up to {nice(new['after'][1])}. "
                      f"Cloud left {1 - new['seen']:.0%} of the area unseen.")

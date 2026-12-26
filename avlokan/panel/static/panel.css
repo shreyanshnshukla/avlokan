@@ -11,7 +11,8 @@ button{cursor:pointer}
 .top{display:flex;align-items:center;gap:32px;padding:0 20px;background:var(--sheet);border-bottom:1px solid var(--ink);flex:none}
 .top h1{margin:0;font-size:21px;font-weight:600;font-stretch:88%;white-space:nowrap;line-height:52px}
 .top h1 span{font-weight:700;color:var(--water);margin-right:4px}
-#places{display:flex;gap:4px;overflow-x:auto;align-self:stretch}
+#places{scrollbar-width:none;display:flex;gap:4px;overflow-x:auto;align-self:stretch}
+#places::-webkit-scrollbar{display:none}
 #places button{border:0;background:none;padding:0 12px;white-space:nowrap;border-bottom:3px solid transparent;border-top:3px solid transparent;color:var(--soft)}
 #places button.ready{color:var(--ink)}
 #places button[aria-current=true]{border-bottom-color:var(--water);font-weight:600}

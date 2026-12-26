@@ -355,6 +355,7 @@ function drawPlaces() {
   const pick = more.length ? el("select", { "aria-label": "Other lakes in the city", on: { change: (e) => { location.hash = e.target.value; } } },
     el("option", { value: "" }, more.length === 1 ? "1 more lake" : `${more.length} more lakes`), ...more.map((p) => el("option", { value: p.key }, p.name))) : null;
   $("places").replaceChildren(...[...sites.filter((p) => !more.includes(p)).map(tab), pick].filter(Boolean));
+  $("places").querySelector("[aria-current=true]")?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 let markers = L.layerGroup().addTo(map), way = null;
 async function openSite(key) {
