@@ -21,6 +21,7 @@ import pandas as pd
 from .analysis.timeseries import COLUMNS, flag_outliers, scene_water, season_of
 from .config import AOI, DATA
 from .geo import Grid, load_layers, save_layers
+from .places import lake_at
 from .processing.lake import boundary_from_jrc, composition
 
 NOTE = "JRC Global Surface Water, occurrence >= 5%"
@@ -82,6 +83,8 @@ def lake_outline(aoi: AOI, folder: Path, grid: Grid) -> np.ndarray:
     from .data.stac import load_jrc_occurrence
 
     outline = boundary_from_jrc(load_jrc_occurrence(aoi, grid))
+    if aoi.seed:
+        outline = lake_at(outline, grid, *aoi.seed)
     if outline.sum() < 50:
         raise NoLakeHere(f"No lake found inside the frame for {aoi.name}. Its position in avlokan/config.py is off.")
     save_layers(path, grid, outline=outline)

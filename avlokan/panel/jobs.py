@@ -1,4 +1,4 @@
-"""Runs surveys for the panel, one at a time, and reports how far they are.
+"""Runs surveys for the panel, one after another, and reports how far they are.
 
 The page can only name a place. What gets run for it is decided here, so
 nothing typed or sent by a browser ever reaches a command line.
@@ -42,14 +42,33 @@ def plan(key: str, kind: str, roots: list[Path]) -> list[tuple[str, list[str]]]:
     """[(what the person reads, command)] for one place."""
     py = [sys.executable, "-u"]
     if kind == "lake":
-        return [("Measuring satellite images", [*py, "scripts/run_water_timeseries.py", "--lake", key,
-                                                "--start", "2017-01-01", "--out", str(roots[0])]),
+        places = ["--places", str(roots[-1] / "lakes.json")]
+        return [("Finding the lake", [*py, "scripts/find_lakes.py", *places]),
+                ("Measuring satellite images", [*py, "scripts/run_water_timeseries.py", "--lake", key,
+                                                "--start", "2017-01-01", "--out", str(roots[0]), *places]),
                 ("Saving pictures for the timeline", [*py, "scripts/lake_timeline.py", "--lake", key,
-                                                      "--outputs", *map(str, roots)])]
+                                                      "--outputs", *map(str, roots), *places])]
     out = ["--area", key, "--out", str(roots[-1])]
     return [("Mapping new construction", [*py, "scripts/p2_detect_change.py", *out, "--method", "landcover"]),
             ("Checking construction near water", [*py, "scripts/p3_flag_encroachment.py", *out]),
             ("Reading flood history from radar", [*py, "scripts/p4_flood.py", *out, "--years", "2023-2026"])]
+
+
+class Awake:
+    """Keeps Windows from going to sleep in the middle of a survey. The screen
+    may still turn off, and closing the lid still does whatever it is set to."""
+
+    def _set(self, flags):
+        if os.name == "nt":
+            import ctypes
+
+            ctypes.windll.kernel32.SetThreadExecutionState(flags)
+
+    def __enter__(self):
+        self._set(0x80000000 | 0x00000001)  # continuous, system required
+
+    def __exit__(self, *_):
+        self._set(0x80000000)
 
 
 class Jobs:
@@ -57,72 +76,102 @@ class Jobs:
         self.roots, self.log_dir, self.planner = [Path(r).resolve() for r in roots], Path(log_dir), planner
         self.lock = threading.Lock()
         self.job: dict | None = None
+        self.queue: deque[tuple[str, str, str]] = deque()
+        self.results: dict[str, dict] = {}  # how the last survey of each place ended
         self.proc: subprocess.Popen | None = None
+        self.thread: threading.Thread | None = None
         self.tail: deque[str] = deque(maxlen=12)
 
     def state(self) -> dict | None:
         with self.lock:
-            return self.job and self.job | {"tail": list(self.tail)}
+            return self.job and self.job | {"tail": list(self.tail), "results": dict(self.results),
+                                            "queue": [{"site": k, "name": n} for k, _, n in self.queue]}
 
-    def start(self, key: str, kind: str, name: str) -> dict:
+    def start(self, *places: tuple[str, str, str]) -> dict:
+        """Survey these places in turn: (key, kind, name) each."""
+        if self.thread and self.job and self.job["status"] == "stopped":
+            self.thread.join(20)  # let the stopped one finish its bookkeeping first
         with self.lock:
             if self.job and self.job["status"] == "running":
-                raise Busy(f"{self.job['name']} is still being surveyed. One place at a time.")
-            steps = self.planner(key, kind, self.roots)
-            self.tail.clear()
-            self.job = {"site": key, "name": name, "status": "running", "step": 1, "steps": len(steps),
-                        "doing": steps[0][0], "done": None, "of": None,
-                        "started": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-        threading.Thread(target=self._run, args=(steps,), daemon=True).start()
+                raise Busy(f"{self.job['name']} is still being surveyed. Wait for it to finish, or stop it first.")
+            self.queue = deque(places)
+            self.thread = threading.Thread(target=self._run, args=(self._next(),), daemon=True)
+            self.thread.start()
         return self.state()
 
-    def _set(self, **kw):
+    def _next(self) -> list:
+        """Take the next place off the queue. Call with the lock held."""
+        key, kind, name = self.queue.popleft()
+        steps = self.planner(key, kind, self.roots)
+        self.tail.clear()
+        self.results.pop(key, None)
+        self.job = {"site": key, "name": name, "status": "running", "step": 1, "steps": len(steps),
+                    "doing": steps[0][0], "done": None, "of": None,
+                    "started": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        return steps
+
+    def _end(self, status: str, why: str | None = None) -> list | None:
+        """Close this place and move on. One failure doesn't cost the rest of
+        the queue; stopping does."""
         with self.lock:
-            self.job.update(kw)
+            if self.job["status"] == "stopped":
+                status, why = "stopped", None
+                self.queue.clear()
+            self.results[self.job["site"]] = {"status": status, "why": why, "tail": list(self.tail)}
+            if self.queue:
+                return self._next()
+            self.job.update({"status": status} | ({"why": why} if why else {}))
+            return None
 
     def _run(self, steps):
         self.log_dir.mkdir(parents=True, exist_ok=True)
+        first = True
+        with Awake():
+            while steps:
+                try:
+                    status, why = self._place(steps, "w" if first else "a")
+                except Exception as e:  # never leave a dead job looking alive
+                    with self.lock:
+                        self.tail.append(f"{type(e).__name__}: {e}")
+                    status, why = "failed", explain(self.tail)
+                steps, first = self._end(status, why), False
+
+    def _place(self, steps, mode: str) -> tuple[str, str | None]:
         env = os.environ | {"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "MPLBACKEND": "Agg"}
         # Its own process group, so stopping also stops whatever it started.
         group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW}
                  if os.name == "nt" else {"start_new_session": True})
-        try:
-            with (self.log_dir / "last_survey.log").open("w", encoding="utf-8") as log:
-                for i, (doing, cmd) in enumerate(steps, 1):
+        with (self.log_dir / "last_survey.log").open(mode, encoding="utf-8") as log:
+            log.write(f"== {self.job['name']}\n")
+            for i, (doing, cmd) in enumerate(steps, 1):
+                with self.lock:
+                    if self.job["status"] != "running":
+                        return "stopped", None
+                    self.job.update(step=i, doing=doing, done=None, of=None)
+                    self.proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
+                                                 encoding="utf-8", errors="replace", **group)
+                for line in self.proc.stdout:
+                    log.write(line)
+                    log.flush()
+                    line = line.rstrip()
+                    if not line:
+                        continue
+                    m = STEP.match(line)
                     with self.lock:
-                        if self.job["status"] != "running":
-                            return
-                        self.job.update(step=i, doing=doing, done=None, of=None)
-                        self.proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
-                                                     stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
-                                                     encoding="utf-8", errors="replace", **group)
-                    for line in self.proc.stdout:
-                        log.write(line)
-                        log.flush()
-                        line = line.rstrip()
-                        if not line:
-                            continue
-                        m = STEP.match(line)
-                        with self.lock:
-                            self.tail.append(line[:300])
-                            if m:
-                                self.job.update(done=int(m[1]), of=int(m[2]))
-                    if self.proc.wait() != 0:
-                        with self.lock:
-                            if self.job["status"] == "running":
-                                self.job.update(status="failed", why=explain(self.tail))
-                        return
-            self._set(status="done")
-        except Exception as e:  # never leave a dead job looking alive
-            with self.lock:
-                self.tail.append(f"{type(e).__name__}: {e}")
-                self.job.update(status="failed", why=explain(self.tail))
+                        self.tail.append(line[:300])
+                        if m:
+                            self.job.update(done=int(m[1]), of=int(m[2]))
+                if self.proc.wait() != 0:
+                    return "failed", explain(self.tail)
+        return "done", None
 
     def stop(self) -> dict | None:
         with self.lock:
             if not self.job or self.job["status"] != "running":
                 return self.job
             self.job["status"] = "stopped"
+            self.queue.clear()
             p = self.proc
         if p and p.poll() is None:
             if os.name == "nt":

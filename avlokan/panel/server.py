@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..config import AREAS, LAKES
 from ..outlook import lake_outlook
+from ..places import lakes
 from . import alerts as rules
 from . import report as reports
 from .briefing import lake_briefing
@@ -88,13 +89,17 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
     store = Store(db)
     roots = [Path(r) for r in roots]
 
+    def known_lakes():
+        return lakes(roots[-1] / "lakes.json")  # read each time: a survey can correct it while the panel is open
+
     def area_folder(key):
         return next((r / key for r in roots if any((r / key / s).exists() for s in ("construction", "flood", "encroachment"))),
                     None)
 
     def site_alerts(key: str) -> list[dict]:
-        if key in LAKES:
-            aoi, d = LAKES[key], lake_folder(roots, key)
+        mine = known_lakes()
+        if key in mine:
+            aoi, d = mine[key], lake_folder(roots, key)
             found = rules.lake_alerts(key, aoi.name, read_series(d / "water_timeseries.csv"), aoi.lat, aoi.lon) if d else []
         else:
             aoi, d = AREAS[key], area_folder(key)
@@ -106,14 +111,15 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
         return sorted(found, key=lambda a: (a["past"], -a["year"], -a["severity"]))
 
     def known(key: str):
-        if key not in LAKES and key not in AREAS:
+        if key not in known_lakes() and key not in AREAS:
             raise HTTPException(404, "No such place.")
 
     def frames_for(key: str) -> list[dict]:
-        d = lake_folder(roots, key) if key in LAKES else None
+        mine = known_lakes()
+        d = lake_folder(roots, key) if key in mine else None
         if d is None:
             return []
-        return read_index(d / "timeline") or import_before_after(d, LAKES[key])
+        return read_index(d / "timeline") or import_before_after(d, mine[key])
 
     def find(alert_id: str) -> dict:
         key = alert_id.split("-")[0]
@@ -126,23 +132,25 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
     @app.get("/api/sites")
     def sites():
         out = []
-        for group, kind in ((LAKES, "lake"), (AREAS, "city")):
+        for group, kind in ((known_lakes(), "lake"), (AREAS, "city")):
             for key, aoi in group.items():
                 ready = (lake_folder(roots, key) if kind == "lake" else area_folder(key)) is not None
                 found = site_alerts(key) if ready else []
                 out.append({"key": key, "name": aoi.name, "kind": kind, "ready": ready, "checked": aoi.verified,
+                            "extra": key not in LAKES and key not in AREAS,
                             "open": sum(not a["past"] and a["status"] in ("new", "checking") for a in found)})
         return out
 
     @app.get("/api/sites/{key}")
     def site(key: str):
         known(key)
-        aoi = LAKES.get(key) or AREAS[key]
+        is_lake = key not in AREAS
+        aoi = known_lakes()[key] if is_lake else AREAS[key]
         x0, y0, x1, y1 = aoi.bbox
-        out = {"key": key, "name": aoi.name, "kind": "lake" if key in LAKES else "city", "checked": aoi.verified,
+        out = {"key": key, "name": aoi.name, "kind": "lake" if is_lake else "city", "checked": aoi.verified,
                "bounds": [[y0, x0], [y1, x1]], "alerts": site_alerts(key), "frames": [], "layers": [], "series": [],
                "briefing": None, "ready": True, "outlook": None, "latest": None}
-        if key in LAKES:
+        if is_lake:
             d = lake_folder(roots, key)
             if d is None:
                 out["ready"] = False
@@ -193,10 +201,15 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
 
     @app.post("/api/survey", dependencies=[Depends(json_only)])
     def survey_start(s: Survey):
-        known(s.site)
-        aoi = LAKES.get(s.site) or AREAS[s.site]
+        if s.site == "all":  # our own places; the others in the city are picked one by one
+            wanted = [(k, "lake", v.name) for k, v in LAKES.items()] + [(k, "city", v.name) for k, v in AREAS.items()]
+            wanted.sort(key=lambda p: p[1] != "city")  # the city is the quickest to show something new
+        else:
+            known(s.site)
+            wanted = [(s.site, "city", AREAS[s.site].name) if s.site in AREAS
+                      else (s.site, "lake", known_lakes()[s.site].name)]
         try:
-            return {"job": jobs.start(s.site, "lake" if s.site in LAKES else "city", aoi.name)}
+            return {"job": jobs.start(*wanted)}
         except Busy as e:
             raise HTTPException(409, str(e)) from None
 
@@ -224,7 +237,7 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
         known(key)
         if "/" in name or "\\" in name or not name.endswith(".png"):
             raise HTTPException(404)
-        d = lake_folder(roots, key) if key in LAKES else None
+        d = lake_folder(roots, key) if key in known_lakes() else None
         for folder in ([d / "timeline"] if d else []) + [cache / key]:
             if (folder / name).is_file():
                 return FileResponse(folder / name, headers={"Cache-Control": "no-cache"})

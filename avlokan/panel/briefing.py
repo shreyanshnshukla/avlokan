@@ -8,7 +8,18 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .alerts import MIN_SCENES, SEASON_NAME, seasons_table
+from .alerts import MIN_SCENES, SEASON_NAME, season_label, seasons_table
+
+
+def _year(r) -> str:
+    """A winter spans two years, so one number would name the wrong one."""
+    y = int(r["season_year"])
+    return f"{y - 1}-{str(y)[2:]}" if r["season"] == "winter" else str(y)
+
+
+def _in(r) -> str:
+    label = season_label(int(r["season_year"]), r["season"])
+    return f"in {label}" if r["season"] == "winter" else label
 
 
 def lake_briefing(name: str, ts: pd.DataFrame, outline_ha: float | None) -> dict:
@@ -20,14 +31,14 @@ def lake_briefing(name: str, ts: pd.DataFrame, outline_ha: float | None) -> dict
     same = t[(t["season"] == now["season"]) & (t["season_year"] < now["season_year"])]
     when = SEASON_NAME[now["season"]]
     lines = []
-    head = f"{now['open_ha']:.0f} ha of open water {when} {int(now['season_year'])}"
+    head = f"{now['open_ha']:.0f} ha of open water {_in(now)}"
     if len(same) >= 3:
         usual = same["open_ha"].median()
         d = now["open_ha"] / usual - 1
         head += (", about the usual amount." if abs(d) < 0.1 else
                  f", {abs(d):.0%} {'more' if d > 0 else 'less'} than usual for the season.")
         worst = same.loc[same["open_ha"].idxmin()]
-        lines.append(f"The lowest year {when} was {int(worst['season_year'])}: {worst['open_ha']:.0f} ha of open water, with plants "
+        lines.append(f"The lowest {'winter' if now['season'] == 'winter' else 'year ' + when} was {_year(worst)}: {worst['open_ha']:.0f} ha of open water, with plants "
                      f"over {worst['veg_share']:.0%} of the lake. Plants now cover {now['veg_share']:.0%}.")
     else:
         head += "."

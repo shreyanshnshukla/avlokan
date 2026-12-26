@@ -170,8 +170,8 @@ function drawList() {
   const now = site.alerts.filter((a) => !a.past && undecided(a)), past = site.alerts.filter((a) => a.past && undecided(a)), done = site.alerts.filter((a) => !undecided(a));
   if (!site.ready) {
     s.replaceChildren(...[el("h2", {}, `${site.name} hasn't been surveyed yet`),
-      site.checked || site.kind === "city" ? null : el("p", {}, "Its position came from public sources. Check that the lake sits inside the white frame on the map before you start."),
-      el("p", {}, site.kind === "city" ? "A survey maps new construction since 2017, flags what is close to water, and builds a flood history from radar." : "A survey measures every clear satellite image since 2017, one at a time."),
+      site.checked || site.kind === "city" ? null : el("p", {}, "Its position came from public sources. The survey first finds the lake itself in the satellite water record, so the white frame may move."),
+      el("p", {}, site.kind === "city" ? "A survey maps new construction since 2017, flags what is close to water, and builds a flood history from radar." : "A survey measures every clear satellite image since 2017, one at a time. The first one takes about half an hour."),
       el("p", {}, "You can stop at any point. The next start carries on from there."), surveyBox()].filter(Boolean));
   } else {
     s.replaceChildren(el("h2", {}, b ? b.headline : site.name));
@@ -206,40 +206,46 @@ function surveyBox() {
 }
 function fillSurvey(box = $("survey")) {
   if (!box) return;
-  const mine = job && job.site === site.key, running = job?.status === "running";
+  const running = job?.status === "running", mine = running && job.site === site.key, last = mine ? null : job?.results?.[site.key];
   const error = (e) => box.append(el("p", { className: "error", role: "alert" }, e.message));
   const send = (path, body) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const start = async () => { try { job = (await send("/api/survey", { site: site.key })).job; fillSurvey(); watch(); } catch (e) { error(e); } };
+  const start = (key) => async () => { try { job = (await send("/api/survey", { site: key })).job; fillSurvey(); watch(); } catch (e) { error(e); } };
+  const stop = el("button", { on: { click: async () => { try { job = (await send("/api/survey/stop", {})).job; fillSurvey(); } catch (e) { error(e); } } } }, "Stop");
   const label = !site.ready ? (site.kind === "city" ? "Survey the city" : "Survey this lake") : site.kind === "city" ? "Run the survey again" : "Get new images";
   const latest = site.latest ? el("p", { className: "small" }, `Latest image: ${nice(site.latest)}`) : null;
+  const waiting = running && job.queue.length ? el("p", { className: "small" }, `After this: ${job.queue.map((q) => q.name).join(", ")}.`) : null;
   if (STATIC) return box.replaceChildren(...[latest].filter(Boolean));
-  if (mine && running) {
+  if (mine) {
     const n = job.of ? `${job.done} of ${job.of}` : "";
-    box.replaceChildren(el("p", { style: "margin:0" }, el("b", {}, job.doing), n ? `, ${n}` : ""),
+    return box.replaceChildren(...[el("p", { style: "margin:0" }, el("b", {}, job.doing), n ? `, ${n}` : ""),
       el("progress", job.of ? { max: job.of, value: job.done, "aria-label": job.doing } : { "aria-label": job.doing }),
       el("p", { className: "small", style: "margin-top:4px" }, job.steps > 1 ? `Step ${job.step} of ${job.steps}. ` : "", job.tail.at(-1) || "Starting"),
-      el("div", { className: "actions" }, el("button", { on: { click: async () => { try { job = (await send("/api/survey/stop", {})).job; fillSurvey(); } catch (e) { error(e); } } } }, "Stop")));
-    return;
+      waiting, el("div", { className: "actions" }, stop)].filter(Boolean));
   }
   const parts = [latest];
-  if (mine && job.status === "failed") parts.push(el("p", { className: "error" }, job.why), el("p", {}, "What it had finished is saved."),
-    el("details", {}, el("summary", {}, "Technical details"), el("pre", {}, job.tail.join("\n"))));
-  if (mine && job.status === "stopped") parts.push(el("p", {}, "Stopped. What it had finished is saved."));
-  if (mine && job.status === "done") parts.push(el("p", {}, "Up to date."));
-  parts.push(el("div", { className: "actions" }, el("button", { className: site.ready ? "" : "main", disabled: running, on: { click: start } }, mine && job.status === "failed" ? "Try again" : mine && job.status === "stopped" ? "Continue" : label)));
-  if (running) parts.push(el("p", { className: "small" }, `${job.name} is being surveyed. One place at a time.`));
+  if (last?.status === "failed") parts.push(el("p", { className: "error" }, last.why), el("p", {}, "What it had finished is saved."),
+    el("details", {}, el("summary", {}, "Technical details"), el("pre", {}, last.tail.join("\n"))));
+  if (last?.status === "stopped") parts.push(el("p", {}, "Stopped. What it had finished is saved."));
+  if (last?.status === "done") parts.push(el("p", {}, "Up to date."));
+  if (running) parts.push(el("p", { className: "small" }, `${job.name} is being surveyed now.`), waiting, el("div", { className: "actions" }, stop));
+  else parts.push(el("div", { className: "actions" },
+    el("button", { className: site.ready ? "" : "main", on: { click: start(site.key) } }, last?.status === "failed" ? "Try again" : last?.status === "stopped" ? "Continue" : label),
+    el("button", { on: { click: start("all") } }, "Survey everything")));
   box.replaceChildren(...parts.filter(Boolean));
 }
 function watch() {
   if (polling || STATIC) return;
+  let ended = Object.keys(job?.results || {}).length, at = job?.site;
   polling = setInterval(async () => {
     try { job = (await api("/api/survey")).job; } catch (e) { clearInterval(polling); polling = null; return fail(e); }
-    if (job?.status === "running") return fillSurvey();
-    clearInterval(polling);
-    polling = null;
+    const running = job?.status === "running", n = Object.keys(job?.results || {}).length;
+    if (running && n === ended && job.site === at) return fillSurvey();
+    const was = at;
+    ended = n; at = job?.site;
+    if (!running) { clearInterval(polling); polling = null; }
     await loadSites();
     // Don't pull the page away from someone in the middle of writing a note.
-    if (job && site.key === job.site && !picked) openSite(site.key); else { drawPlaces(); fillSurvey(); }
+    if (site.key === was && !picked) openSite(site.key); else { drawPlaces(); fillSurvey(); }
   }, 1500);
 }
 function measure(m) {
@@ -299,7 +305,12 @@ function drawAlert(a) {
 // ---- places ----
 const loadSites = async () => (sites = await api("/api/sites"));
 function drawPlaces() {
-  $("places").replaceChildren(...sites.map((p) => el("button", { className: p.ready ? "ready" : "", "aria-current": site?.key === p.key, title: p.ready ? "" : "Not surveyed yet", hidden: !!STATIC && !p.ready, on: { click: () => { location.hash = p.key; } } }, p.name, p.open ? el("b", { title: `${p.open} open` }, p.open) : null)));
+  const tab = (p) => el("button", { className: p.ready ? "ready" : "", "aria-current": site?.key === p.key, title: p.ready ? "" : "Not surveyed yet", hidden: !!STATIC && !p.ready, on: { click: () => { location.hash = p.key; } } }, p.name, p.open ? el("b", { title: `${p.open} open` }, p.open) : null);
+  // Lakes found in the water record wait in a list until someone surveys them.
+  const more = sites.filter((p) => p.extra && !p.ready && p.key !== site?.key && !STATIC);
+  const pick = more.length ? el("select", { "aria-label": "Other lakes in the city", on: { change: (e) => { location.hash = e.target.value; } } },
+    el("option", { value: "" }, more.length === 1 ? "1 more lake" : `${more.length} more lakes`), ...more.map((p) => el("option", { value: p.key }, p.name))) : null;
+  $("places").replaceChildren(...[...sites.filter((p) => !more.includes(p)).map(tab), pick].filter(Boolean));
 }
 let markers = L.layerGroup().addTo(map);
 async function openSite(key) {

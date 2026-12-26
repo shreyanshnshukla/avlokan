@@ -37,7 +37,7 @@ def seasons_table(ts: pd.DataFrame) -> pd.DataFrame:
     return t.sort_values(["season_year", "order"]).drop(columns="order").reset_index(drop=True)
 
 
-def _label(year: int, season: str) -> str:
+def season_label(year: int, season: str) -> str:
     return f"winter {year - 1}-{str(year)[2:]}" if season == "winter" else f"{SEASON_NAME[season]} {year}"
 
 
@@ -56,7 +56,7 @@ def lake_alerts(site: str, name: str, ts: pd.DataFrame, lat: float, lon: float) 
             usual_open, usual_veg = past["open_ha"].median(), past["veg_share"].median()
             base = {
                 "site": site, "place": name, "lat": lat, "lon": lon,
-                "year": int(r["season_year"]), "season": season, "period": _label(int(r["season_year"]), season),
+                "year": int(r["season_year"]), "season": season, "period": season_label(int(r["season_year"]), season),
                 "first_date": str(r["first"].date()), "last_date": str(r["last"].date()),
                 "images": int(r["scenes"]), "compared_years": [int(y) for y in past["season_year"]],
                 "past": False if (newest - r["last"]).days <= 120 else True,

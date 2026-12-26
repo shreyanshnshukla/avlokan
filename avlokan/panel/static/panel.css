@@ -16,6 +16,7 @@ button{cursor:pointer}
 #places button.ready{color:var(--ink)}
 #places button[aria-current=true]{border-bottom-color:var(--water);font-weight:600}
 #places button:hover{background:var(--ground)}
+#places select{align-self:center;margin-left:8px;border:1px solid var(--rule);border-radius:3px;background:#fff;padding:3px 6px}
 #places b{display:inline-block;margin-left:6px;min-width:20px;text-align:center;border-radius:10px;background:var(--mark);color:#fff;font-weight:600;font-size:13px;line-height:20px}
 
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px}

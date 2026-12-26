@@ -214,3 +214,13 @@ Typeface: Anek by Ek Type, OFL.
 
 Contains modified Copernicus Sentinel data, accessed via Microsoft Planetary
 Computer.
+
+## Where the lakes are
+
+Published coordinates for Indore's lakes are rounded or wrong, so Avlokan looks each lake up in the JRC water record
+(water seen from space since 1984) and draws its frame around what it finds. The same step lists every other lake of
+8 ha or more in the city; pick one in the panel to survey it. The result is `outputs/lakes.json`; change a lake's
+`name` there and it stays. To look again: `python scripts/find_lakes.py --again`.
+
+"Survey everything" in the panel runs the city and the four main lakes one after another. A failure in one place
+doesn't stop the rest, and Windows is kept awake until it is done.

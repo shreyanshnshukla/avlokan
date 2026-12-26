@@ -17,12 +17,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from avlokan.config import LAKES  # noqa: E402
+from avlokan.places import FOUND, lakes  # noqa: E402
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description="Avlokan Phase 1: lake water-area time series")
-    p.add_argument("--lake", default="sirpur", help=f"one of {', '.join(LAKES)} or 'all'")
+    p.add_argument("--lake", default="sirpur", help="a lake's key, or 'all'")
     p.add_argument("--start", default="2017-01-01")
     p.add_argument("--end", default=str(date.today()))
     p.add_argument("--index", choices=["mndwi", "ndwi"], default="mndwi")
@@ -33,7 +33,9 @@ def main() -> int:
     p.add_argument("--no-jrc", action="store_true",
                    help="don't use the JRC lake boundary; build it from this run's own history")
     p.add_argument("--show-bbox", action="store_true", help="print the AOI box as GeoJSON and exit")
+    p.add_argument("--places", default=str(FOUND), help="where find_lakes.py put the lakes")
     a = p.parse_args()
+    LAKES = lakes(a.places)
 
     keys = list(LAKES) if a.lake == "all" else [a.lake]
     unknown = [k for k in keys if k not in LAKES]

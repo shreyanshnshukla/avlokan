@@ -16,7 +16,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from avlokan.config import LAKES  # noqa: E402
+from avlokan.places import lakes  # noqa: E402
+
+LAKES = lakes()
 
 
 def main() -> int:

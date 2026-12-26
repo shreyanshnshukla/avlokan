@@ -19,7 +19,8 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
-from avlokan.config import DATA, LAKES  # noqa: E402
+from avlokan.config import DATA  # noqa: E402
+from avlokan.places import FOUND, lakes  # noqa: E402
 
 
 def typical_dates(ts, seasons=("pre_monsoon", "post_monsoon")):
@@ -38,16 +39,20 @@ def typical_dates(ts, seasons=("pre_monsoon", "post_monsoon")):
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--lake", default="sirpur", choices=list(LAKES))
+    p.add_argument("--lake", default="sirpur")
+    p.add_argument("--places", default=str(FOUND))
     p.add_argument("--outputs", nargs="*", default=[str(ROOT / "outputs_lake"), str(ROOT / "outputs")])
     a = p.parse_args()
+    LAKES = lakes(a.places)
+    if a.lake not in LAKES:
+        p.error(f"no such lake: {a.lake}")
 
     from avlokan.analysis.timeseries import scene_water
-    from avlokan.data.stac import dedupe_by_day, fresh_stack, load_jrc_occurrence, search_scenes
+    from avlokan.data.stac import dedupe_by_day, fresh_stack, search_scenes
     from avlokan.geo import Grid
     from avlokan.panel.frames import class_overlay, read_index, save_frame, write_index
     from avlokan.panel.server import lake_folder, read_series
-    from avlokan.processing.lake import boundary_from_jrc
+    from avlokan.survey import lake_outline
     from avlokan.viz.plots import rgb
 
     aoi = LAKES[a.lake]
@@ -70,7 +75,7 @@ def main() -> int:
         print(f"{i}/{len(dates)}  {day}", flush=True)
         try:
             if boundary is None:
-                boundary = boundary_from_jrc(load_jrc_occurrence(aoi, grid))
+                boundary = lake_outline(aoi, folder, grid)
             items = [it for it in dedupe_by_day(search_scenes(aoi, day, day + timedelta(days=1), max_cloud=101))
                      if it.datetime.date() == day]
             scene = fresh_stack(items, aoi).isel(time=0).load()

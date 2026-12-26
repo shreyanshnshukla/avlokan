@@ -25,6 +25,7 @@ class AOI:
     notes: str = ""
     verified: bool = False  # flip to True once the bbox has been checked on a map
     tags: tuple[str, ...] = field(default_factory=tuple)
+    seed: tuple[float, float] | None = None  # a point in the water: only the lake there counts
 
     @property
     def bbox(self) -> tuple[float, float, float, float]:
@@ -39,8 +40,8 @@ class AOI:
 
 # Indore water bodies for Phase 1.
 # Sources: Wikipedia / Ramsar site pages. Sirpur's Wikipedia longitude has a
-# typo (78.8 E); the lake is in west Indore at ~75.81 E. Pipliyapala's centre
-# is approximate. Check every box on a map before trusting area numbers.
+# typo (78.8 E); the lake is in west Indore at ~75.81 E. Positions that are not
+# `verified` are only where to start looking: see avlokan/places.py.
 LAKES: dict[str, AOI] = {
     "sirpur": AOI(
         key="sirpur",
@@ -55,28 +56,29 @@ LAKES: dict[str, AOI] = {
     "bilawali": AOI(
         key="bilawali",
         name="Bilawali Lake",
-        lat=22.633,
-        lon=75.833,
+        lat=22.662,
+        lon=75.875,
         pad_deg=0.015,
-        notes="South Indore; ~2-2.5 sq km surface area.",
+        notes="South Indore, off Khandwa Road. Published coordinates (22.633, 75.833) are rounded to the minute and "
+              "miss it; this is a starting point for places.locate, which looks the lake up in the water record.",
         tags=("lake",),
     ),
     "yeshwant_sagar": AOI(
         key="yeshwant_sagar",
         name="Yeshwant Sagar",
-        lat=22.8093,
-        lon=75.6944,
+        lat=22.804,
+        lon=75.6956,
         pad_deg=0.04,
-        notes="Large reservoir NW of Indore; Ramsar site (~2,650 ha).",
+        notes="Reservoir NW of Indore; Ramsar site 2495 (823 ha on its information sheet).",
         tags=("reservoir", "ramsar"),
     ),
     "pipliyapala": AOI(
         key="pipliyapala",
         name="Pipliyapala Lake (Regional Park)",
-        lat=22.6935,
-        lon=75.8835,
-        pad_deg=0.008,
-        notes="APPROXIMATE centre. Small urban lake (~80 acres).",
+        lat=22.677,
+        lon=75.856,
+        pad_deg=0.01,
+        notes="Lake in the Regional Park. Starting point from Wikipedia; places.locate finds the lake itself.",
         tags=("lake", "urban"),
     ),
 }
