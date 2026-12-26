@@ -28,7 +28,15 @@ SACHET = "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml"
 GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
 FEEDS = {"The Landslide Blog": "https://eos.org/category/thelandslideblog/feed",
          "Mongabay India": "https://india.mongabay.com/feed/",
-         "Down To Earth": "https://www.downtoearth.org.in/rss/natural-disasters"}
+         "Down To Earth": "https://www.downtoearth.org.in/feed",
+         "The Hindu": "https://www.thehindu.com/news/national/feeder/default.rss",
+         "The Hindu, environment": "https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss",
+         "The Hindu, Kerala": "https://www.thehindu.com/news/national/kerala/feeder/default.rss",
+         "The Times of India": "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms",
+         "The Indian Express": "https://indianexpress.com/section/india/feed/",
+         "NDTV": "https://feeds.feedburner.com/ndtvnews-india-news",
+         "Hindustan Times": "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml",
+         "The Tribune, Himachal": "https://www.tribuneindia.com/news/state/himachal/feed"}
 AGENT = {"User-Agent": "Avlokan/1.0 (student project; +https://github.com/shreyanshnshukla/avlokan)"}
 KEEP_DAYS = 60
 
@@ -50,11 +58,39 @@ INDIA = re.compile(r"\b(india|indian|ndma|ndrf|himalayas?|western ghats|" + "|".
 
 
 def fetch(url: str, params: dict | None = None, timeout: int = 40) -> bytes:
+    import time
+
     import requests
 
-    r = requests.get(url, params=params, headers=AGENT, timeout=timeout)
-    r.raise_for_status()
-    return r.content
+    for wait in (6, 20, None):
+        try:
+            r = requests.get(url, params=params, headers=AGENT, timeout=timeout)
+            if r.status_code not in (429, 502, 503) or wait is None:
+                r.raise_for_status()
+                return r.content
+        except (requests.ConnectionError, requests.Timeout):
+            if wait is None or timeout < 40:
+                raise
+        time.sleep(wait)
+    raise RuntimeError("unreachable")
+
+
+def parse(body: bytes):
+    """Government feeds are not always clean XML: stray bytes before the
+    start, control characters, a bare "&". Anything else is an error that
+    shows what was sent instead."""
+    try:
+        return ET.fromstring(body)
+    except ET.ParseError:
+        text = body.decode("utf-8", "replace")
+        start = min((i for i in (text.find("<?xml"), text.find("<rss"), text.find("<feed"), text.find("<alert"), text.find("<cap:")) if i >= 0), default=0)
+        text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", text[start:])
+        text = re.sub(r"^<\?xml[^>]*\?>", "", text).strip()
+        text = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", "&amp;", text)
+        try:
+            return ET.fromstring(text)
+        except ET.ParseError as e:
+            raise ValueError(f"not XML ({e}), {len(body)} bytes starting {plain(body[:400].decode('utf-8', 'replace'))[:160]!r}") from None
 
 
 def plain(text: str | None) -> str:
@@ -84,7 +120,7 @@ def child(e, name: str) -> str:
 def items(body: bytes) -> list[dict]:
     """RSS or Atom entries, whatever their namespace."""
     out = []
-    for e in ET.fromstring(body).iter():
+    for e in parse(body).iter():
         if tag(e) in ("item", "entry"):
             link = child(e, "link") or next((c.get("href", "") for c in e if tag(c) == "link"), "")
             out.append({"title": child(e, "title"), "link": link, "text": child(e, "description") or child(e, "summary"),
@@ -103,7 +139,7 @@ def state_of(*texts: str) -> str:
 
 def read_cap(body: bytes) -> dict:
     """The parts of a CAP message a person needs, in English where there is any."""
-    root = ET.fromstring(body)
+    root = parse(body)
     if tag(root) != "alert":
         raise ValueError("not a CAP message")
     infos = [e for e in root if tag(e) == "info"]
@@ -148,6 +184,10 @@ def warnings(now: datetime, get=fetch, most: int = 160) -> list[dict]:
     return out
 
 
+def reason(e: Exception) -> str:
+    return f"{type(e).__name__} {str(e)[:260]}".strip()
+
+
 def stamp(t: datetime | None) -> str | None:
     return t.isoformat(timespec="minutes") if t else None
 
@@ -171,13 +211,13 @@ def news(now: datetime, get=fetch, most: int = 24) -> tuple[list[dict], list[str
             title = re.sub(r"\s+([,.:;!?%'’])", r"\1", plain(a.get("title")))
             found.append({"title": title, "link": a.get("url", ""), "by": a.get("domain", ""), "at": when(a.get("seendate")), "india": False})
     except Exception as e:
-        failed.append(f"GDELT ({type(e).__name__})")
+        failed.append(f"GDELT: {reason(e)}")
     for name, url in FEEDS.items():
         try:
             for p in items(get(url)):
-                found.append({"title": p["title"], "link": p["link"], "by": name, "at": p["at"], "india": name == "The Landslide Blog"})
+                found.append({"title": p["title"], "link": p["link"], "by": name, "at": p["at"], "india": name.startswith("The Landslide")})
         except Exception as e:
-            failed.append(f"{name} ({type(e).__name__})")
+            failed.append(f"{name}: {reason(e)}")
     if len(failed) == 1 + len(FEEDS):
         raise RuntimeError("; ".join(failed))
     found = [f for f in found if f["at"] and now - timedelta(days=21 if f["by"] in FEEDS else 3) < f["at"] <= now + timedelta(hours=1)
@@ -185,7 +225,7 @@ def news(now: datetime, get=fetch, most: int = 24) -> tuple[list[dict], list[str
     found.sort(key=lambda f: f["at"], reverse=True)
     out, per = [], {}
     for f in found:
-        if len(out) < most and per.get(f["by"], 0) < 4 and not any(same(f["title"], o["title"]) for o in out):
+        if len(out) < most and per.get(f["by"], 0) < 5 and not any(same(f["title"], o["title"]) for o in out):
             per[f["by"]] = per.get(f["by"], 0) + 1
             out.append({"title": f["title"][:200], "link": f["link"], "by": f["by"], "at": stamp(f["at"])})
     return out, failed
@@ -213,7 +253,7 @@ def collect(folder: Path, now: datetime | None = None, get=fetch, rain=None, pre
             log(f"{name}: {type(e).__name__}: {str(e)[:200]}")
             old = previous.get(name) or {}
             fresh = old.get("at") and when(old["at"]) and now - when(old["at"]) < timedelta(hours=24)
-            out[name] = (old if fresh else {"at": None}) | {"ok": False, "why": type(e).__name__}
+            out[name] = (old if fresh else {"at": None}) | {"ok": False, "why": reason(e)}
     write(folder / "today.json", out)
 
     days = previous.get("history") or {}

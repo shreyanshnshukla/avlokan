@@ -73,3 +73,10 @@ def test_a_dead_source_keeps_yesterdays_reading_for_a_day_and_says_so(tmp_path):
     assert "list" not in got["news"] and got["rain"]["ok"]
     days = json.loads((tmp_path / "history.json").read_text())
     assert list(days) == ["2026-12-26", "2026-12-27"] and days["2026-12-27"] == {"warnings": None, "watch": ["Kullu"]}
+
+
+def test_untidy_feeds_are_still_read_and_a_blocked_page_is_named():
+    tidy = RSS.format(post("Rain & wind likely", "http://s/1?a=1&b=2")).encode()
+    assert daily.items(b"\n\xef\xbb\xbf  " + tidy + b"\x00")[0]["title"] == "Rain & wind likely"
+    with pytest.raises(ValueError, match="Request Rejected"):
+        daily.items(b"<html><title>Request Rejected</title><br>")
