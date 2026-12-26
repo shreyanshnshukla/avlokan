@@ -138,6 +138,7 @@ main [lang="hi"] { font-family: "Anek Devanagari", "Anek Latin", sans-serif; lin
 @media (max-width: 40rem) { .flow { grid-template-columns: 1fr; } table, tbody, tr, td { display: block; } thead { display: none; } td { padding: .15rem 0; border: 0; } tr { display: block; border-bottom: 1px solid var(--rule); padding: .75rem 0; } }
 
 /* Photo check */
+.check .lead { margin-top: 1rem; }
 .photo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); margin-top: 2rem; align-items: start; }
 .frame { background: var(--land); border-radius: 4px; min-height: 26rem; display: grid; place-items: center; overflow: hidden; } .frame img { max-height: 72svh; width: auto; } .photo.over .frame { outline: 3px dashed var(--ink); outline-offset: -12px; } .empty { font-size: 1.3rem; color: var(--soft); }
 .hide { position: absolute; width: 1px; height: 1px; opacity: 0; } .hide:focus-visible + .btn, .pickers:focus-within .btn.main { outline: 3px solid var(--water); outline-offset: 3px; }
