@@ -330,6 +330,15 @@ async function openSite(key) {
 }
 const fail = (e) => $("sheet").replaceChildren(el("h2", {}, "Something went wrong"), el("p", {}, e.message));
 const fromHash = () => { const k = location.hash.slice(1); openSite(sites.some((s) => s.key === k) ? k : (sites.find((s) => s.ready) || sites[0]).key); };
+// Avlokan runs without a window of its own, so it needs a way out.
+$("quit").hidden = !!STATIC;
+$("quit").addEventListener("click", async (e) => {
+  if (job?.status === "running" && !e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Stop the survey and close?"; return; }
+  clearInterval(polling);
+  await api("/api/quit", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
+  document.querySelector("main").replaceChildren(el("div", { style: "padding:40px 24px" }, el("h2", {}, "Avlokan is closed"), el("p", {}, "You can close this tab. To open it again, double-click Start Avlokan.")));
+  $("places").replaceChildren(); e.target.remove(); site = null;
+});
 addEventListener("hashchange", fromHash);
 addEventListener("resize", () => site && drawStrip());
 loadSites().then(async () => { if (!STATIC) { job = (await api("/api/survey")).job; if (job?.status === "running") watch(); } fromHash(); }).catch(fail);

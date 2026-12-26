@@ -76,7 +76,7 @@ def report_frames(a: dict, frames: list[dict]) -> list[dict]:
     return before[:1] + [now]
 
 
-def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = None) -> FastAPI:
+def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = None, version: str = "") -> FastAPI:
     jobs = jobs or Jobs(roots, cache.parent)
 
     @asynccontextmanager
@@ -86,6 +86,7 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
 
     app = FastAPI(title="Avlokan", docs_url=None, redoc_url=None, openapi_url=None, lifespan=life)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+    app.state.quit = lambda: None  # scripts/panel.py puts the real one here
     store = Store(db)
     roots = [Path(r) for r in roots]
 
@@ -194,6 +195,17 @@ def create_app(roots: list[Path], db: Path, cache: Path, jobs: Jobs | None = Non
         # without the browser asking first, so this keeps strangers out.
         if not request.headers.get("content-type", "").startswith("application/json"):
             raise HTTPException(415, "Send JSON.")
+
+    @app.get("/api/about")
+    def about():
+        job = jobs.state()
+        return {"version": version, "surveying": bool(job and job["status"] == "running")}
+
+    @app.post("/api/quit", dependencies=[Depends(json_only)])
+    def leave():
+        jobs.stop()
+        app.state.quit()
+        return {"closed": True}
 
     @app.get("/api/survey")
     def survey_state():

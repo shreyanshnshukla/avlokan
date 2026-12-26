@@ -224,3 +224,6 @@ Published coordinates for Indore's lakes are rounded or wrong, so Avlokan looks 
 
 "Survey everything" in the panel runs the city and the four main lakes one after another. A failure in one place
 doesn't stop the rest, and Windows is kept awake until it is done.
+
+Started with `start.bat`, Avlokan runs in the background: closing the window or the browser tab doesn't interrupt a
+survey. Use "Close Avlokan" at the top of the page to stop it.

@@ -19,8 +19,11 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Keep this window open while you use the panel. Close it to stop.
-".venv\Scripts\python.exe" scripts\panel.py
-echo.
-echo The panel has stopped.
-pause
+echo Opening Avlokan. It keeps running after this window closes; use "Close Avlokan" on the page to stop it.
+".venv\Scripts\python.exe" scripts\panel.py --background
+if errorlevel 1 (
+  echo.
+  echo Avlokan did not start. The message above says why.
+  pause
+  exit /b 1
+)
