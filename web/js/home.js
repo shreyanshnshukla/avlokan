@@ -37,7 +37,8 @@ function showWarnings() {
   const s = $("#state").value, here = warnings.filter((w) => !s || w.state === s), some = open ? here : here.slice(0, 7);
   fill("#warnings", some.length ? some.map((w) => el("li", { class: `warn ${w.severity}` }, el("div", {},
     el("p", {}, safe(w.link) ? el("a", { href: w.link, rel: "noopener" }, sentence(w.title)) : sentence(w.title)),
-    el("p", { class: "note" }, [w.by, w.severity && w.severity !== "Unknown" && w.severity.toLowerCase(), w.until ? `until ${clock(w.until)}, ${day(w.until, { day: "numeric", month: "short" })}` : w.at && ago(w.at)].filter(Boolean).join(", ")))))
+    el("p", { class: "note" }, [w.by, w.severity && w.severity !== "Unknown" && w.severity.toLowerCase(), w.until ? `until ${clock(w.until)}, ${day(w.until, { day: "numeric", month: "short" })}` : w.at && ago(w.at)].filter(Boolean).join(", ")),
+    ["Severe", "Extreme"].includes(w.severity) && w.do && w.do.length > 32 && el("p", { class: "do" }, w.do))))
     : [el("li", {}, s ? `No warnings in force for ${s} in the national feed.` : "No warnings in force in the national feed.")]);
   $("#allwarnings").hidden = here.length <= 7;
   $("#allwarnings").textContent = open ? "Show fewer" : `Show all ${here.length}`;

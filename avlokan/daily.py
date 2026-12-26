@@ -180,7 +180,7 @@ def warnings(now: datetime, get=fetch, most: int = 160) -> list[dict]:
         title = p["title"] or c.get("title", "")
         if c.get("title", "").isascii() and not title.isascii():
             title = c["title"] or title                      # the same message in English, where the agency gives one
-        by = c.get("by") or p["by"]
+        by = (c.get("by") or p["by"]).replace("-", " ").strip()
         key = (title[:140], by)
         if not title or key in seen:
             continue
@@ -217,7 +217,8 @@ def news(now: datetime, get=fetch, most: int = 24) -> tuple[list[dict], list[str
         q = '(landslide OR cloudburst OR flood OR earthquake OR avalanche OR cyclone OR "disaster management") sourcecountry:IN sourcelang:english'
         body = json.loads(get(GDELT, {"query": q, "mode": "artlist", "format": "json", "maxrecords": 150, "timespan": "3d", "sort": "datedesc"}))
         for a in body.get("articles", []):
-            title = re.sub(r"\s+([,.:;!?%'’])", r"\1", plain(a.get("title")))
+            title = re.sub(r"\s+([,.:;!?%'’])", r"\1", plain(a.get("title")))       # GDELT puts spaces around every sign
+            title = re.sub(r"(\d), (\d{3})\b", r"\1,\2", re.sub(r"(?<=[a-z]) - (?=[a-z])", "-", title))
             found.append({"title": title, "link": a.get("url", ""), "by": a.get("domain", ""), "at": when(a.get("seendate")), "india": False})
     except Exception as e:
         failed.append(f"GDELT: {reason(e)}")

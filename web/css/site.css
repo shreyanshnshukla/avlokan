@@ -74,7 +74,7 @@ label { font-weight: 560; }
 .warn { display: grid; grid-template-columns: .5rem 1fr; gap: 0 1rem; } .warn::before { content: ""; background: var(--rule); border-radius: 2px; }
 .warn.Extreme::before { background: #7d1410; } .warn.Severe::before { background: var(--town); } .warn.Moderate::before { background: #e08a2e; } .warn.Minor::before { background: var(--sun); }
 .warn p, .list p { margin: 0; } .list .note { margin-top: .25rem; }
-.warn a { color: var(--ink); text-decoration: none; } .warn a:hover { text-decoration: underline; }
+.list .do { margin-top: .3rem; font-weight: 560; } .warn a { color: var(--ink); text-decoration: none; } .warn a:hover { text-decoration: underline; }
 .rain li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; align-items: baseline; }
 .rain .bar { grid-column: 1 / -1; height: 6px; background: var(--deep); margin-top: .45rem; position: relative; border-radius: 3px; overflow: hidden; } .rain .bar i { position: absolute; inset: 0 auto 0 0; background: var(--water); }
 .rain .Warning .bar i { background: var(--town); } .rain .Watch .bar i { background: #e08a2e; }
