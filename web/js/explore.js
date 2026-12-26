@@ -2,6 +2,7 @@ import { $, $$, day, el } from "./common.js";
 import { Relief, divider, loadDisaster } from "./relief.js";
 import * as G from "./ground.js";
 
+const SHORT = { day: "numeric", month: "short", year: "numeric" };
 const SPAN = 7000, relief = new Relief($("#model"));
 const line = divider(relief, $("#divider"), 0);
 let now = null, turn = 0;                                    // turn: a newer choice always wins
@@ -91,7 +92,7 @@ async function disaster(place) {
     if (mine !== turn) return;
     now = null; relief.unpin(); relief.touched = false;
     relief.ground(d.ground); relief.pictures(d.after, d.before); side("case"); show(); busy("");
-    $("#was").textContent = "Before: " + day(a.before); $("#now").textContent = "After: " + day(a.after);
+    $("#was").textContent = "Before: " + day(a.before, SHORT); $("#now").textContent = "After: " + day(a.after, SHORT);
     const view = place === "wayanad" ? { from: 34, tilt: 34, far: 2.0 } : { from: 352, tilt: 48, far: 1.95 };
     relief.look(view); line.put(1); line.sweep(0.5, 2200);
     const follow = el("button", { class: "btn main" }, "Follow the debris down");
