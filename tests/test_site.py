@@ -2,6 +2,8 @@
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -62,6 +64,26 @@ def test_nothing_private_is_published(site):
 
 def test_the_photo_classifier_is_whole():
     h = json.loads((ROOT / "web" / "photo" / "head.json").read_text())
-    assert [len(w) for w in h["weights"]] == [512] * len(h["classes"]) and len(h["bias"]) == 4 and 0.5 < h["sure"] < 0.95
+    c, n, size = len(h["classes"]), h["nets"], dict(h["parts"])
+    assert size == {"w1": n * h["hidden"] * 768, "b1": n * h["hidden"], "w2": n * c * h["hidden"], "b2": n * c, "wp": c * 768}
+    assert (ROOT / "web" / "photo" / "head.bin").stat().st_size == 4 * sum(size.values()) and 0.5 < h["sure"] < 0.95
+    assert h["tests"]["official"]["right"] > 0.93 and h["tests"]["official"]["false_alarms"] < 0.05
     js = (ROOT / "web" / "js" / "photo.js").read_text()
-    assert all(f"  {c}: {{ name:" in js for c in h["classes"])
+    assert all(f"  {k}: {{ name:" in js for k in h["classes"])
+    samples = json.loads((ROOT / "web" / "photo" / "samples.json").read_text())
+    assert len(samples) == 6 and all((ROOT / "web" / "photo" / x["file"]).exists() and x["author"] and x["licence"].startswith("CC") for x in samples)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def test_the_browser_gets_the_same_answers_as_the_training(tmp_path):
+    """photo.js does the last step of the check in plain JavaScript. It has to match the network that was trained."""
+    js = (ROOT / "web" / "js" / "photo.js").read_text()
+    part = js[js.index("// head.bin holds"):js.index("function load(tell)")] + js[js.index("const softmax"):js.index("// How strongly")]
+    (tmp_path / "t.mjs").write_text(part.replace("export ", "") + """
+import { readFileSync as r } from "node:fs";
+const [web, check] = process.argv.slice(2), b = r(web + "/head.bin"), head = readHead(JSON.parse(r(web + "/head.json")), b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+let worst = 0; const t = JSON.parse(r(check));
+t.x.forEach((v, n) => classify(v, head).forEach((a) => { worst = Math.max(worst, Math.abs(a.p - t.p[n][head.classes.indexOf(a.name)])); }));
+console.log(t.x.length, worst);""")
+    out = subprocess.run(["node", str(tmp_path / "t.mjs"), str(ROOT / "web" / "photo"), str(ROOT / "tests" / "photo_check.json")], capture_output=True, text=True, check=True).stdout.split()
+    assert int(out[0]) >= 5 and float(out[1]) < 0.002

@@ -26,7 +26,7 @@ admin panel and never contains unconfirmed finds.
 | Today | Official warnings (SACHET), rain in 26 hill districts, earthquakes, news | GitHub Actions every six hours, earthquakes live |
 | 3D map | Any place as a true-to-scale model with slope, streams and rain; Wayanad and Dharali before and after | The visitor's browser |
 | Lakes | 17 lakes in nine cities against their usual level for the date, since 2017 | GitHub Actions, which measures each new Sentinel-2 image |
-| Check a photo | Landslide, flood, damage or nothing unusual | The visitor's browser; the photo is never uploaded |
+| Check a photo | Landslide, flood, fire, damage, crack or nothing unusual, and where in the photo | The visitor's browser; the photo is never uploaded |
 | Be ready | What to do, in English and Hindi, and a slope to try to hold | Works without a signal once opened |
 
     python scripts/build_site.py --serve         build it with today's data and open it on this computer
@@ -35,6 +35,10 @@ admin panel and never contains unconfirmed finds.
 
 `.github/workflows/site.yml` publishes to the `gh-pages` branch. GitHub pauses scheduled runs after 60 days without a
 commit; one click on the Actions tab starts them again.
+
+The photo check was taught with about 28,000 photos and tested on 3,121 others: 95% of its answers are right.
+[training/README.md](training/README.md) says how, and from which photos. They allow no commercial use, so the trained
+files in `web/photo/` don't either.
 
 ## Start it
 

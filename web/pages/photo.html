@@ -1,13 +1,17 @@
-<!-- title: Check a photo for landslide, flood or damage | Avlokan -->
-<!-- about: Choose a photo and an image model on your own phone says whether it looks like a landslide, a flood or a damaged building. The photo never leaves your device. -->
+<!-- title: Check a photo for landslide, flood, fire or cracks | Avlokan -->
+<!-- about: Choose a photo and an image model on your own phone says whether it looks like a landslide, a flood, a fire, a damaged building or a crack, and shows where. The photo never leaves your device. -->
 <!-- script: photo.js -->
 <section class="check"><div class="wrap">
   <h1>What does this photo show?</h1>
-  <p class="lead">Choose a photo of a slope, a street, a river or a wall. The check says whether it looks like a landslide, a flood or damage to a building, and what to do about it.</p>
+  <p class="lead">Choose a photo of a slope, a street, a forest or a wall. The check says whether it looks like a landslide, a flood, a fire, damage or a crack, shows which part of the photo made it say so, and tells you what to do.</p>
   <div class="photo" id="drop">
-    <div class="frame" id="frame">
-      <img id="pic" alt="The photo you chose" hidden>
+    <div><div class="frame" id="frame">
+      <div class="shot" id="shot" hidden><img id="pic" alt="The photo you chose"><canvas id="where" aria-hidden="true" hidden></canvas></div>
       <div class="empty" id="empty"><p>Your photo will appear here</p></div>
+    </div>
+    <p class="note" id="credit"></p>
+    <div class="wherebar" id="wherebar" hidden><button class="btn" id="wherebtn" aria-pressed="true">Show the plain photo</button><p class="note" id="wherenote"></p></div>
+    <div id="try" hidden><h2>No photo at hand? Try one of these</h2><div class="samples" id="samples"></div></div>
     </div>
     <div class="answer">
       <p class="pickers"><label class="btn main" for="file">Choose a photo</label><input type="file" id="file" accept="image/*" class="hide"><label class="btn cam" for="cam">Take one now</label><input type="file" id="cam" accept="image/*" capture="environment" class="hide"></p>

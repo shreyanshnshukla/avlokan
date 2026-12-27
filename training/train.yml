@@ -1,0 +1,85 @@
+name: Train the photo check
+on:
+  push:
+    branches: [train]
+    paths: [".github/workflows/train.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: train
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: training
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [medic, cracks, commons-0, commons-1, commons-2, commons-3, commons-4, commons-5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests pillow pyarrow
+      - run: |
+          w=${{ matrix.what }}
+          case $w in commons-*) python get_commons.py /tmp/p/$w ${w#commons-} 6;; *) python get_$w.py /tmp/p/$w;; esac
+          du -sh /tmp/p/$w; cd /tmp/p && tar cf /tmp/$w.tar $w
+      - uses: actions/upload-artifact@v4
+        with: {name: "photos-${{ matrix.what }}", path: "/tmp/${{ matrix.what }}.tar", retention-days: 3, compression-level: 0}
+  embed:
+    needs: photos
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {m: clip32, i: 0, n: 2}
+          - {m: clip32, i: 1, n: 2}
+          - {m: siglip, i: 0, n: 7}
+          - {m: siglip, i: 1, n: 7}
+          - {m: siglip, i: 2, n: 7}
+          - {m: siglip, i: 3, n: 7}
+          - {m: siglip, i: 4, n: 7}
+          - {m: siglip, i: 5, n: 7}
+          - {m: siglip, i: 6, n: 7}
+          - {m: siglip2, i: 0, n: 7}
+          - {m: siglip2, i: 1, n: 7}
+          - {m: siglip2, i: 2, n: 7}
+          - {m: siglip2, i: 3, n: 7}
+          - {m: siglip2, i: 4, n: 7}
+          - {m: siglip2, i: 5, n: 7}
+          - {m: siglip2, i: 6, n: 7}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests pillow numpy onnxruntime
+      - uses: actions/download-artifact@v4
+        with: {pattern: "photos-*", path: /tmp/a, merge-multiple: true}
+      - run: mkdir /tmp/p; for t in /tmp/a/*.tar; do tar xf $t -C /tmp/p; done; python embed.py /tmp/p /tmp/v ${{ matrix.m }} ${{ matrix.i }} ${{ matrix.n }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "vec-${{ matrix.m }}-${{ matrix.i }}", path: /tmp/v, retention-days: 3}
+  pack:
+    needs: embed
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with: {pattern: "photos-*", path: /tmp/a, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "vec-*", path: /tmp/v, merge-multiple: true}
+      - run: mkdir /tmp/p; for t in /tmp/a/*.tar; do tar xf $t -C /tmp/p; done; python pack.py /tmp/p /tmp/v /tmp/out; ls -la /tmp/out; cp /tmp/p/medic/*.txt /tmp/out/ 2>/dev/null || true
+      - run: |
+          cd /tmp/out && git init -q -b train-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Vectors and labels for training" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" train-out
