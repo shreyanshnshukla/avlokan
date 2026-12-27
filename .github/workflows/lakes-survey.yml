@@ -1,0 +1,44 @@
+name: Survey new lakes
+on:
+  push:
+    branches: [lakes-survey]
+permissions:
+  contents: write
+concurrency:
+  group: lakes-survey
+  cancel-in-progress: true
+jobs:
+  lake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {k: bhopal_upper, n: "Upper Lake", c: Bhopal, lat: 23.247, lon: 77.340, r: 13}
+          - {k: pichola, n: "Lake Pichola", c: Udaipur, lat: 24.566, lon: 73.677, r: 7}
+          - {k: hussain_sagar, n: "Hussain Sagar", c: Hyderabad, lat: 17.424, lon: 78.474, r: 5}
+          - {k: bellandur, n: "Bellandur Lake", c: Bengaluru, lat: 12.935, lon: 77.668, r: 5}
+          - {k: chembarambakkam, n: "Chembarambakkam Lake", c: Chennai, lat: 13.005, lon: 80.055, r: 9}
+          - {k: dal, n: "Dal Lake", c: Srinagar, lat: 34.115, lon: 74.868, r: 8}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy pandas xarray matplotlib pystac-client planetary-computer odc-stac rasterio "dask[array]" scipy requests pillow
+      - run: python scripts/add_lake.py --key ${{ matrix.k }} --name "${{ matrix.n }}" --city "${{ matrix.c }}" --lat ${{ matrix.lat }} --lon ${{ matrix.lon }} --reach-km ${{ matrix.r }}
+      - run: mkdir -p /tmp/o/lakes /tmp/o/web/lakes && cp -r lakes/${{ matrix.k }} /tmp/o/lakes/ && cp -r web/lakes/${{ matrix.k }} /tmp/o/web/lakes/
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "lake-${{ matrix.k }}", path: /tmp/o, retention-days: 3}
+  collect:
+    needs: lake
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "lake-*", path: /tmp/out, merge-multiple: true}
+      - run: |
+          cd /tmp/out && git init -q -b lakes-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "New lakes" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lakes-out
