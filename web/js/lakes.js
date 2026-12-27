@@ -16,7 +16,7 @@ function lead() {
 
 function picks() {
   $("#picks").replaceChildren(...all.lakes.map((l) => {
-    const b = el("button", { "data-key": l.key, "aria-pressed": "false", class: l.share < 0.75 ? "low" : "" },
+    const b = el("button", { "data-key": l.key, "aria-pressed": "false", class: l.share && l.share < 0.75 ? "low" : "" },
       el("strong", {}, l.name), el("span", { class: "amount" }, l.share ? `${Math.round(l.share * 100)}% of usual` : ha(l.now_ha)),
       el("span", { class: "tank", "aria-hidden": "true" }, el("i", { style: `width:${Math.min(l.now_ha / l.outline_ha, 1) * 100}%` }), l.usual_ha && el("b", { style: `left:${(l.usual_ha / l.outline_ha) * 100}%` })),
       el("span", { class: "note" }, `${ha(l.now_ha)} of open water now${l.usual_ha ? `, usually ${ha(l.usual_ha)}` : ""}`));
