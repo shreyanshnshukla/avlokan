@@ -38,7 +38,8 @@ def begin(key: str, folder: Path, get=None) -> str:
             live = Path(t)
             for f in FILES[:2]:
                 (live / f).write_bytes(get(f"data/lakes/{key}/{f}"))
-            if read(live)["date"] <= read(folder)["date"]:
+            new, own = read(live), read(folder)
+            if new["date"] <= own["date"] or new["images"] < own["images"] or abs(new["outline_ha"] - own["outline_ha"]) > 0.05:
                 return "repository"
             for f in FILES[:2]:
                 shutil.copy2(live / f, folder / f)
@@ -54,6 +55,20 @@ def from_live(path: str) -> bytes:
     r = requests.get(LIVE + path, timeout=30)
     r.raise_for_status()
     return r.content
+
+
+def frame_of(aoi, folder: Path):
+    """The lake exactly as its record was measured. The finder may have moved
+    the frame since avlokan/config.py was written, and another frame would
+    mean another outline and a record that doesn't fit."""
+    import json
+    from dataclasses import replace
+
+    w, s, e, n = json.loads((folder / "report.json").read_text(encoding="utf-8"))["bbox"]
+    out = replace(aoi, lon=(w + e) / 2, lat=(s + n) / 2, pad_deg=(e - w) / 2)
+    if any(abs(a - b) > 1.5e-5 for a, b in zip(out.bbox, (w, s, e, n))):
+        raise RuntimeError(f"{aoi.key}: the frame can't be rebuilt from its report")
+    return out
 
 
 def newest_picture(aoi, folder: Path, web: Path, get) -> None:
@@ -105,13 +120,19 @@ def main() -> int:
 
     known, failed = lakes(ROOT / "none.json"), 0
     for key in ORDER:
-        folder = data / key
+        folder, safe = data / key, Path(tempfile.mkdtemp())
+        shutil.copytree(folder, safe, dirs_exist_ok=True)
         try:
-            since = date.fromisoformat(read(folder)["date"]) - timedelta(days=45)
-            update_lake(known[key], data, str(since), str(date.today()), log=lambda m: print("  ", m, flush=True))
-            newest_picture(known[key], folder, web, from_live)
+            before, aoi = read(folder), frame_of(known[key], folder)
+            since = date.fromisoformat(before["date"]) - timedelta(days=45)
+            update_lake(aoi, data, str(since), str(date.today()), log=lambda m: print("  ", m, flush=True))
+            if read(folder)["images"] < before["images"]:
+                raise RuntimeError("the new record is shorter than the old one")
+            newest_picture(aoi, folder, web, from_live)
         except Exception as e:
             failed += 1
+            for f in FILES:
+                shutil.copy2(safe / f, folder / f)
             print(f"   {key} not updated: {type(e).__name__}: {str(e)[:200]}", flush=True)
         for extra in ("new_images.csv", "water_timeseries.png", "lake_composition.png", "yearly_summary.csv"):
             (folder / extra).unlink(missing_ok=True)

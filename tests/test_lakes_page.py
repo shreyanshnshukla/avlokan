@@ -58,3 +58,28 @@ def test_an_older_live_copy_never_replaces_a_newer_record(tmp_path):
     assert update_lakes.begin("sirpur", tmp_path, live(newer)) == "live site"
     assert json.loads((tmp_path / "report.json").read_text())["aoi"] == "sirpur"
     assert update_lakes.begin("sirpur", tmp_path, lambda p: 1 / 0) == "repository"
+
+
+def test_a_live_copy_that_lost_its_history_is_refused(tmp_path):
+    seed = lp.SEED / "bilawali"
+    ts = pd.read_csv(seed / "water_timeseries.csv")
+    short = pd.concat([ts.tail(10), ts.iloc[[-1]].assign(date="2027-01-03", usable=True)])
+    get = lambda p: short.to_csv(index=False).encode() if p.endswith(".csv") else (seed / "report.json").read_bytes()  # noqa: E731
+    assert update_lakes.begin("bilawali", tmp_path, get) == "repository"
+
+
+@pytest.mark.parametrize("key", lp.ORDER)
+def test_the_daily_update_keeps_every_earlier_measurement(key, tmp_path):
+    """The frame must rebuild the stored outline, or the record would start again from nothing."""
+    from avlokan.config import DATA
+    from avlokan.geo import Grid, load_layers
+    from avlokan.places import lakes
+    from avlokan.survey import known_rows
+
+    update_lakes.begin(key, tmp_path)
+    aoi = update_lakes.frame_of(lakes(tmp_path / "none.json")[key], tmp_path)
+    grid = Grid.for_aoi(aoi, DATA.crs, DATA.resolution_m)
+    stored, layers = load_layers(tmp_path / "outline.npz")
+    assert stored == grid
+    ha = float(layers["outline"].sum()) * grid.pixel_area_m2 / 1e4
+    assert len(known_rows(tmp_path, ha)) == len(pd.read_csv(tmp_path / "water_timeseries.csv")) > 390
