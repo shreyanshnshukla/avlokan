@@ -82,7 +82,7 @@ async function check(file, credit) {
   const shown = new Promise((ok, no) => { pic.onload = ok; pic.onerror = no; });
   pic.src = url; $("#shot").hidden = false; $("#empty").hidden = true; $("#where").hidden = true; $("#wherebar").hidden = true;
   $("#credit").replaceChildren(...(credit ? [credit.author + ", ", el("a", { href: credit.page }, "Wikimedia Commons"), ", " + credit.licence] : []));
-  const bar = el("progress", { max: 1 }), note = el("p", {}, "Looking at the photo…");
+  const bar = el("progress", { max: 1 }), note = el("p", {}, ready ? "Looking at the photo…" : "Getting the model ready…");
   $("#out").replaceChildren(note, bar);
   try {
     await shown;
