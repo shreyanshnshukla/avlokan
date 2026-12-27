@@ -1,0 +1,32 @@
+{
+  "aoi": "pichola",
+  "name": "Lake Pichola",
+  "bbox": [
+    73.65236,
+    24.55401,
+    73.69348,
+    24.59513
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 335.66,
+  "scenes_total": 464,
+  "scenes_usable": 215,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-01-03",
+  "last_date": "2026-12-17",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -8.74,
+    "open_water_pre_monsoon_low_ha": -6.53,
+    "lake_extent_post_monsoon_ha": -0.49,
+    "vegetated_share_post_monsoon": 0.0248
+  },
+  "before_after_dates": null,
+  "city": "Udaipur",
+  "seed": [
+    24.57084,
+    73.674
+  ]
+}

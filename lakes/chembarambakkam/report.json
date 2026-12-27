@@ -1,0 +1,32 @@
+{
+  "aoi": "chembarambakkam",
+  "name": "Chembarambakkam Lake",
+  "bbox": [
+    80.01025,
+    12.96731,
+    80.08683,
+    13.04389
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 2071.42,
+  "scenes_total": 350,
+  "scenes_usable": 80,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-01-01",
+  "last_date": "2026-12-25",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": 41.88,
+    "open_water_pre_monsoon_low_ha": 99.43,
+    "lake_extent_post_monsoon_ha": 0.34,
+    "vegetated_share_post_monsoon": -0.0214
+  },
+  "before_after_dates": null,
+  "city": "Chennai",
+  "seed": [
+    13.00905,
+    80.05867
+  ]
+}

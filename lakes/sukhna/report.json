@@ -1,0 +1,32 @@
+{
+  "aoi": "sukhna",
+  "name": "Sukhna Lake",
+  "bbox": [
+    76.80666,
+    30.72715,
+    76.83596,
+    30.75645
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 131.36,
+  "scenes_total": 373,
+  "scenes_usable": 296,
+  "scenes_outliers_removed": 2,
+  "first_date": "2017-02-09",
+  "last_date": "2026-12-24",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -0.1,
+    "open_water_pre_monsoon_low_ha": -0.82,
+    "lake_extent_post_monsoon_ha": 0.06,
+    "vegetated_share_post_monsoon": 0.0015
+  },
+  "before_after_dates": null,
+  "city": "Chandigarh",
+  "seed": [
+    30.74048,
+    76.81921
+  ]
+}

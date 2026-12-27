@@ -1,0 +1,32 @@
+{
+  "aoi": "man_sagar",
+  "name": "Man Sagar (Jal Mahal)",
+  "bbox": [
+    75.83963,
+    26.94649,
+    75.85891,
+    26.96577
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 100.59,
+  "scenes_total": 451,
+  "scenes_usable": 351,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-02-09",
+  "last_date": "2026-12-19",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -0.38,
+    "open_water_pre_monsoon_low_ha": 0.07,
+    "lake_extent_post_monsoon_ha": 0.02,
+    "vegetated_share_post_monsoon": 0.0041
+  },
+  "before_after_dates": null,
+  "city": "Jaipur",
+  "seed": [
+    26.95736,
+    75.84837
+  ]
+}

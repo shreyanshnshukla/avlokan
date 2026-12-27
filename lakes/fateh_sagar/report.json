@@ -1,0 +1,32 @@
+{
+  "aoi": "fateh_sagar",
+  "name": "Fateh Sagar",
+  "bbox": [
+    73.65746,
+    24.58754,
+    73.68614,
+    24.61622
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 232.91,
+  "scenes_total": 464,
+  "scenes_usable": 229,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-01-03",
+  "last_date": "2026-12-17",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -1.85,
+    "open_water_pre_monsoon_low_ha": -4.54,
+    "lake_extent_post_monsoon_ha": -1.05,
+    "vegetated_share_post_monsoon": 0.0036
+  },
+  "before_after_dates": null,
+  "city": "Udaipur",
+  "seed": [
+    24.59969,
+    73.66935
+  ]
+}
