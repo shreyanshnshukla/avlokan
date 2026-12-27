@@ -1,0 +1,48 @@
+name: Second pass over the training photos
+on:
+  push:
+    branches: [train]
+    paths: ["training/views.py", "training/look.txt", ".github/workflows/views.yml"]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: views
+  cancel-in-progress: true
+env:
+  PHOTOS_RUN: "52100780551"
+jobs:
+  views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests pillow numpy onnxruntime
+      - uses: actions/download-artifact@v4
+        with: {pattern: "photos-*", path: /tmp/a, merge-multiple: true, run-id: "${{ env.PHOTOS_RUN }}", github-token: "${{ github.token }}"}
+      - run: mkdir /tmp/p; for t in /tmp/a/*.tar; do tar xf $t -C /tmp/p; done; cd training && python views.py /tmp/p /tmp/v ${{ matrix.i }} 18
+      - uses: actions/upload-artifact@v4
+        with: {name: "views-${{ matrix.i }}", path: /tmp/v, retention-days: 3}
+  collect:
+    needs: views
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests
+      - uses: actions/download-artifact@v4
+        with: {pattern: "views-*", path: /tmp/out, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "photos-commons-*", path: /tmp/a, merge-multiple: true, run-id: "${{ env.PHOTOS_RUN }}", github-token: "${{ github.token }}"}
+      - run: mkdir /tmp/p; for t in /tmp/a/*.tar; do tar xf $t -C /tmp/p --wildcards '*.csv'; done; cd training && python credits.py /tmp/p /tmp/out/credits.json || true; du -sh /tmp/out; ls /tmp/out | head -40
+      - run: |
+          cd /tmp/out && git init -q -b views-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Second pass" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" views-out

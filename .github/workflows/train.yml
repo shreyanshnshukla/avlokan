@@ -2,7 +2,7 @@ name: Train the photo check
 on:
   push:
     branches: [train]
-    paths: ["training/**", ".github/workflows/train.yml"]
+    paths: [".github/workflows/train.yml"]
 permissions:
   contents: write
 concurrency:
