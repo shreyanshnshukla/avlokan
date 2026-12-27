@@ -1,0 +1,22 @@
+name: Train the photo check
+on:
+  push:
+    branches: [train]
+permissions:
+  contents: write
+concurrency:
+  group: train
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q numpy requests onnxruntime pillow
+      - run: mkdir -p /tmp/out && python training/probe.py /tmp/out/probe.json
+      - run: |
+          cd /tmp/out && git init -q -b train-out && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "probe" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" train-out
