@@ -15,12 +15,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {k: bhopal_upper, n: "Upper Lake", c: Bhopal, lat: 23.247, lon: 77.340, r: 13}
-          - {k: pichola, n: "Lake Pichola", c: Udaipur, lat: 24.566, lon: 73.677, r: 7}
-          - {k: hussain_sagar, n: "Hussain Sagar", c: Hyderabad, lat: 17.424, lon: 78.474, r: 5}
-          - {k: bellandur, n: "Bellandur Lake", c: Bengaluru, lat: 12.935, lon: 77.668, r: 5}
-          - {k: chembarambakkam, n: "Chembarambakkam Lake", c: Chennai, lat: 13.005, lon: 80.055, r: 9}
-          - {k: dal, n: "Dal Lake", c: Srinagar, lat: 34.115, lon: 74.868, r: 8}
+          - {k: bhopal_upper, n: "Upper Lake", c: "Bhopal", lat: 23.247, lon: 77.34, r: 13}
+          - {k: kaliasot, n: "Kaliasot Dam", c: "Bhopal", lat: 23.196, lon: 77.407, r: 5}
+          - {k: kerwa, n: "Kerwa Dam", c: "Bhopal", lat: 23.165, lon: 77.37, r: 5}
+          - {k: pichola, n: "Lake Pichola", c: "Udaipur", lat: 24.566, lon: 73.677, r: 7}
+          - {k: fateh_sagar, n: "Fateh Sagar", c: "Udaipur", lat: 24.601, lon: 73.674, r: 5}
+          - {k: ana_sagar, n: "Ana Sagar", c: "Ajmer", lat: 26.475, lon: 74.625, r: 5}
+          - {k: man_sagar, n: "Man Sagar (Jal Mahal)", c: "Jaipur", lat: 26.957, lon: 75.846, r: 5}
+          - {k: hussain_sagar, n: "Hussain Sagar", c: "Hyderabad", lat: 17.424, lon: 78.474, r: 5}
+          - {k: osman_sagar, n: "Osman Sagar", c: "Hyderabad", lat: 17.378, lon: 78.3, r: 10}
+          - {k: himayat_sagar, n: "Himayat Sagar", c: "Hyderabad", lat: 17.317, lon: 78.35, r: 10}
+          - {k: bellandur, n: "Bellandur Lake", c: "Bengaluru", lat: 12.935, lon: 77.668, r: 5}
+          - {k: varthur, n: "Varthur Lake", c: "Bengaluru", lat: 12.944, lon: 77.742, r: 5}
+          - {k: powai, n: "Powai Lake", c: "Mumbai", lat: 19.127, lon: 72.905, r: 5}
+          - {k: khadakwasla, n: "Khadakwasla Reservoir", c: "Pune", lat: 18.43, lon: 73.75, r: 12}
+          - {k: sukhna, n: "Sukhna Lake", c: "Chandigarh", lat: 30.742, lon: 76.818, r: 5}
+          - {k: nawabganj, n: "Nawabganj Wetland", c: "Unnao, near Lucknow", lat: 26.617, lon: 80.655, r: 5}
+          - {k: chembarambakkam, n: "Chembarambakkam Lake", c: "Chennai", lat: 13.005, lon: 80.055, r: 9}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
