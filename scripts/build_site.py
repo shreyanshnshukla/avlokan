@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 WEB = ROOT / "web"
 LIVE = "https://shreyanshnshukla.github.io/avlokan/"
-MENU = [("index.html", "Today"), ("explore.html", "3D map"), ("photo.html", "Check a photo"), ("ready.html", "Be ready"),
+MENU = [("index.html", "Today"), ("explore.html", "3D map"), ("lakes.html", "Lakes"), ("photo.html", "Check a photo"), ("ready.html", "Be ready"),
         ("about.html", "How it works")]
 
 LAYOUT = """<!doctype html>

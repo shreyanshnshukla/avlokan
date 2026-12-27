@@ -1,0 +1,38 @@
+<!-- title: How full are Indore's lakes? | Avlokan -->
+<!-- about: Open water in four Indore lakes measured from satellite pictures since 2017, compared with what is usual for the time of year. -->
+<!-- script: lakes.js -->
+<section class="lakes"><div class="wrap">
+  <h1>How full are Indore's lakes?</h1>
+  <p class="lead" id="lead">Open water measured from satellite pictures since 2017.</p>
+  <div class="lakegrid">
+    <div class="picks" id="picks" role="group" aria-label="Choose a lake"></div>
+    <div class="view">
+      <div class="compare" id="compare">
+        <img id="then" alt=""><img id="now" alt="">
+        <button class="divider" id="divider" role="slider" aria-label="Line between the older and the newer picture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button>
+        <div class="when l" id="thenday"></div><div class="when r" id="nowday"></div>
+      </div>
+      <div class="years" id="years" role="group" aria-label="Year on the left"></div>
+    </div>
+  </div>
+</div></section>
+<section class="hold"><div class="wrap">
+  <h2 id="charthead">Open water since 2017</h2>
+  <p class="note" id="reading">Each dot is one clear satellite picture. Move over the dots to read them.</p>
+  <div id="chart"></div>
+</div></section>
+<section><div class="wrap two">
+  <div><h2>Why 2026 is so low</h2>
+    <p>It rained too little. The monsoon brought about 714 mm to Indore in the ERA5 weather record, against about 1,030 mm in a typical year since 2010. It was the weakest monsoon since this lake record starts in 2017.</p>
+    <p>Newspapers in the city report the same: <a href="https://english.dainikjagranmpcg.com/states/madhya-pradesh/indore-water-crisis-mayor-seeks-%E2%82%B950-crore-package/article-38710">about 23 inches of rain where 37 is usual</a>, and <a href="https://www.freepressjournal.in/indore/water-on-paper-dry-on-ground-indores-water-stress-is-no-longer-visible-only-in-official-figures-it-is-starkly-evident-on-the-ground">much of Bilawali's bed lying bare</a>.</p>
+    <p>Rain doesn't explain everything. Sirpur is above its usual level in the same year. A satellite can show that, but not why.</p></div>
+  <div><h2>What the numbers mean</h2>
+    <ul class="plain">
+      <li>They measure area, not depth. A wide, shallow lake can look full and hold little.</li>
+      <li>Very wet mud can count as water, so an almost empty lake may be emptier than its number.</li>
+      <li>Water hidden under hyacinth doesn't count as open water.</li>
+      <li>Usual means the middle value of earlier years within 20 days of the same date.</li>
+      <li>At Sirpur the marsh on the western side lies outside the measured outline.</li>
+    </ul>
+    <p class="note">New pictures arrive every few days when the sky is clear. The outline is where water stood at least 5% of the time from 1984 to 2021 (JRC Global Surface Water).</p></div>
+</div></section>

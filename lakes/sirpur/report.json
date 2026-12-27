@@ -1,0 +1,30 @@
+{
+  "aoi": "sirpur",
+  "name": "Sirpur Lake",
+  "bbox": [
+    75.7978,
+    22.6856,
+    75.8278,
+    22.7156
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 87.67,
+  "scenes_total": 400,
+  "scenes_usable": 262,
+  "scenes_outliers_removed": 11,
+  "first_date": "2017-01-30",
+  "last_date": "2026-12-14",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -1.4,
+    "open_water_pre_monsoon_low_ha": -3.68,
+    "lake_extent_post_monsoon_ha": -0.01,
+    "vegetated_share_post_monsoon": 0.0161
+  },
+  "before_after_dates": [
+    "2017-10-07",
+    "2026-10-22"
+  ]
+}

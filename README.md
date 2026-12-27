@@ -25,10 +25,12 @@ admin panel and never contains unconfirmed finds.
 |---|---|---|
 | Today | Official warnings (SACHET), rain in 26 hill districts, earthquakes, news | GitHub Actions every six hours, earthquakes live |
 | 3D map | Any place as a true-to-scale model with slope, streams and rain; Wayanad and Dharali before and after | The visitor's browser |
+| Lakes | Four Indore lakes against their usual level for the date, since 2017 | GitHub Actions, which measures each new Sentinel-2 image |
 | Check a photo | Landslide, flood, damage or nothing unusual | The visitor's browser; the photo is never uploaded |
 | Be ready | What to do, in English and Hindi, and a slope to try to hold | Works without a signal once opened |
 
     python scripts/build_site.py --serve         build it with today's data and open it on this computer
+    python scripts/update_lakes.py               measure new lake images and add them to the built site
     python scripts/build_3d.py --place wayanad   cut the 3D model again from a finished landslide run
 
 `.github/workflows/site.yml` publishes to the `gh-pages` branch. GitHub pauses scheduled runs after 60 days without a

@@ -25,8 +25,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/site.yml
       - run: pip install requests numpy pandas
       - run: python scripts/build_site.py
+      - name: Lakes, as already measured
+        run: python scripts/update_lakes.py --offline
+      - name: Lakes, any new satellite images
+        continue-on-error: true
+        timeout-minutes: 14
+        run: |
+          pip install xarray matplotlib pystac-client planetary-computer odc-stac rasterio "dask[array]" scipy pillow
+          python scripts/update_lakes.py
       - name: Publish to the gh-pages branch
         run: |
           cd _site

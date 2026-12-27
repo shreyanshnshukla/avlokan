@@ -1,0 +1,27 @@
+{
+  "aoi": "bilawali",
+  "name": "Bilawali Lake",
+  "bbox": [
+    75.85748,
+    22.63793,
+    75.88832,
+    22.66877
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 351.08,
+  "scenes_total": 400,
+  "scenes_usable": 284,
+  "scenes_outliers_removed": 1,
+  "first_date": "2017-01-30",
+  "last_date": "2026-12-14",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -6.86,
+    "open_water_pre_monsoon_low_ha": 11.25,
+    "lake_extent_post_monsoon_ha": 0.65,
+    "vegetated_share_post_monsoon": 0.0285
+  },
+  "before_after_dates": null
+}

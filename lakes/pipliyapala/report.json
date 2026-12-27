@@ -1,0 +1,27 @@
+{
+  "aoi": "pipliyapala",
+  "name": "Pipliyapala Lake (Regional Park)",
+  "bbox": [
+    75.85421,
+    22.66891,
+    75.86821,
+    22.68291
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 20.05,
+  "scenes_total": 399,
+  "scenes_usable": 305,
+  "scenes_outliers_removed": 2,
+  "first_date": "2017-01-30",
+  "last_date": "2026-12-14",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -0.39,
+    "open_water_pre_monsoon_low_ha": 0.31,
+    "lake_extent_post_monsoon_ha": 0.03,
+    "vegetated_share_post_monsoon": 0.0232
+  },
+  "before_after_dates": null
+}
