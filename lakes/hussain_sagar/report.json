@@ -1,0 +1,32 @@
+{
+  "aoi": "hussain_sagar",
+  "name": "Hussain Sagar",
+  "bbox": [
+    78.4578,
+    17.40606,
+    78.4913,
+    17.43956
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 435.99,
+  "scenes_total": 383,
+  "scenes_usable": 279,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-02-03",
+  "last_date": "2026-12-18",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -1.05,
+    "open_water_pre_monsoon_low_ha": -2.09,
+    "lake_extent_post_monsoon_ha": 0.2,
+    "vegetated_share_post_monsoon": 0.0026
+  },
+  "before_after_dates": null,
+  "city": "Hyderabad",
+  "seed": [
+    17.42094,
+    78.47381
+  ]
+}

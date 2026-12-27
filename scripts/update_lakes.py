@@ -57,17 +57,18 @@ def from_live(path: str) -> bytes:
     return r.content
 
 
-def frame_of(aoi, folder: Path):
-    """The lake exactly as its record was measured. The finder may have moved
-    the frame since avlokan/config.py was written, and another frame would
-    mean another outline and a record that doesn't fit."""
+def frame_of(folder: Path):
+    """The lake exactly as its record was measured. Another frame would mean
+    another outline, and a record that doesn't fit."""
     import json
-    from dataclasses import replace
 
-    w, s, e, n = json.loads((folder / "report.json").read_text(encoding="utf-8"))["bbox"]
-    out = replace(aoi, lon=(w + e) / 2, lat=(s + n) / 2, pad_deg=(e - w) / 2)
+    from avlokan.config import AOI
+
+    r = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+    w, s, e, n = r["bbox"]
+    out = AOI(key=r["aoi"], name=r["name"], lon=(w + e) / 2, lat=(s + n) / 2, pad_deg=(e - w) / 2, verified=True)
     if any(abs(a - b) > 1.5e-5 for a, b in zip(out.bbox, (w, s, e, n))):
-        raise RuntimeError(f"{aoi.key}: the frame can't be rebuilt from its report")
+        raise RuntimeError(f"{r['aoi']}: the frame can't be rebuilt from its report")
     return out
 
 
@@ -115,15 +116,14 @@ def main() -> int:
     if a.offline:
         return 0
 
-    from avlokan.places import lakes
     from avlokan.survey import update_lake
 
-    known, failed = lakes(ROOT / "none.json"), 0
+    failed = 0
     for key in ORDER:
         folder, safe = data / key, Path(tempfile.mkdtemp())
         shutil.copytree(folder, safe, dirs_exist_ok=True)
         try:
-            before, aoi = read(folder), frame_of(known[key], folder)
+            before, aoi = read(folder), frame_of(folder)
             since = date.fromisoformat(before["date"]) - timedelta(days=45)
             update_lake(aoi, data, str(since), str(date.today()), log=lambda m: print("  ", m, flush=True))
             if read(folder)["images"] < before["images"]:

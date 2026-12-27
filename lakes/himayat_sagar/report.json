@@ -1,0 +1,32 @@
+{
+  "aoi": "himayat_sagar",
+  "name": "Himayat Sagar",
+  "bbox": [
+    78.31998,
+    17.28021,
+    78.38738,
+    17.34761
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 1400.41,
+  "scenes_total": 376,
+  "scenes_usable": 271,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-02-03",
+  "last_date": "2026-12-18",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": 49.8,
+    "open_water_pre_monsoon_low_ha": 85.55,
+    "lake_extent_post_monsoon_ha": 5.83,
+    "vegetated_share_post_monsoon": -0.0332
+  },
+  "before_after_dates": null,
+  "city": "Hyderabad",
+  "seed": [
+    17.32116,
+    78.35982
+  ]
+}
