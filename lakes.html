@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How full are India&#x27;s lakes? | Avlokan</title>
+<meta name="description" content="Open water in 17 lakes across nine Indian cities, measured from satellite pictures since 2017 and compared with what is usual for the time of year.">
+<meta property="og:title" content="How full are India&#x27;s lakes? | Avlokan"><meta property="og:description" content="Open water in 17 lakes across nine Indian cities, measured from satellite pictures since 2017 and compared with what is usual for the time of year."><meta property="og:type" content="website">
+<meta property="og:url" content="https://shreyanshnshukla.github.io/avlokan/lakes.html"><meta property="og:image" content="https://shreyanshnshukla.github.io/avlokan/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f7f1">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?ffdfe39615">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">Avlokan <span lang="hi">अवलोकन</span></a>
+<nav aria-label="Pages"><a href="index.html">Today</a><a href="explore.html">3D map</a><a href="lakes.html" aria-current=page>Lakes</a><a href="photo.html">Check a photo</a><a href="ready.html">Be ready</a><a href="about.html">How it works</a></nav>
+<a class="sos" href="tel:112">Emergency: 112</a>
+</div></header>
+<main id="main">
+<section class="lakes"><div class="wrap">
+  <h1>How full are India's lakes?</h1>
+  <p class="lead" id="lead">Open water in 17 lakes, measured from satellite pictures since 2017.</p>
+  <div class="lakegrid">
+    <div class="picks" id="picks" role="group" aria-label="Choose a lake"></div>
+    <div class="view" id="view">
+      <div class="lakehead"><h2 id="lakename"></h2><p id="lakefacts"></p></div>
+      <div class="compare" id="compare">
+        <img id="then" alt=""><img id="now" alt="">
+        <button class="divider" id="divider" role="slider" aria-label="Line between the older and the newer picture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button>
+        <div class="when l" id="thenday"></div><div class="when r" id="nowday"></div>
+      </div>
+      <div class="years" id="years" role="group" aria-label="Year on the left"></div>
+      <div class="story" id="story" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+<section class="hold"><div class="wrap">
+  <h2 id="charthead">Open water since 2017</h2>
+  <p class="note" id="reading"></p>
+  <div id="chart"></div>
+</div></section>
+<section><div class="wrap">
+  <h2 style="margin-bottom:.8rem">What the numbers mean</h2>
+  <ul class="plain">
+    <li>They measure area, not depth. A wide, shallow lake can look full and hold little.</li>
+    <li>Very wet mud can count as water, so an almost empty lake may be emptier than its number.</li>
+    <li>Water hidden under floating plants doesn't count as open water.</li>
+    <li>Usual means the middle value of earlier years within 20 days of the same date.</li>
+    <li>Some lakes are kept full by pumping or by a canal, so rain and water level don't always move together.</li>
+  </ul>
+  <p class="note">New pictures arrive every few days when the sky is clear. A lake's outline is where water stood at least 5% of the time since 1984 (JRC Global Surface Water). Rain is from the ERA5 weather record through Open-Meteo.</p>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+<div><p><b>Avlokan</b></p><p>A student project by Shreyansh Nandan Shukla, VIT Bhopal. It isn't a government service. Follow your district administration first.</p>
+<p><a href="https://github.com/shreyanshnshukla/avlokan">Code on GitHub</a></p></div>
+<dl><dt><a href="tel:112">112</a></dt><dd>Any emergency</dd><dt><a href="tel:1070">1070</a></dt><dd>State disaster control room</dd><dt><a href="tel:1077">1077</a></dt><dd>District disaster control room</dd></dl>
+<div><p>Satellite pictures: contains modified Copernicus Sentinel data. Any-place picture: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH. Weather: <a href="https://open-meteo.com">Open-Meteo</a>.</p></div>
+</div></footer>
+<script type="module" src="js/lakes.js?ffdfe39615"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "2026-12-27": {
+  "warnings": 40,
+  "watch": [
+   "Chamba",
+   "Chamoli",
+   "Kinnaur",
+   "Kullu",
+   "Mandi",
+   "Ramban",
+   "Rudraprayag",
+   "Shimla",
+   "Uttarkashi"
+  ]
+ },
+ "2026-12-28": {
+  "warnings": 32,
+  "watch": [
+   "Chamba",
+   "Chamoli",
+   "Kinnaur",
+   "Kullu",
+   "Mandi",
+   "Ramban",
+   "Shimla",
+   "Uttarkashi"
+  ]
+ },
+ "2026-12-29": {
+  "warnings": 22,
+  "watch": [
+   "Chamba",
+   "Chamoli",
+   "Kinnaur",
+   "Kullu",
+   "Mandi",
+   "Ramban",
+   "Uttarkashi"
+  ]
+ },
+ "2026-12-30": {
+  "warnings": 14,
+  "watch": [
+   "Chamba",
+   "Chamoli",
+   "Kinnaur",
+   "Kullu",
+   "Mandi",
+   "Ramban",
+   "Uttarkashi"
+  ]
+ },
+ "2026-12-31": {
+  "warnings": 16,
+  "watch": [
+   "Chamba",
+   "Chamoli",
+   "Kinnaur",
+   "Kullu",
+   "Mandi",
+   "Ramban",
+   "Uttarkashi"
+  ]
+ },
+ "2027-01-01": {
+  "warnings": 10,
+  "watch": [
+   "Chamba",
+   "Chamoli",
+   "Kullu",
+   "Uttarkashi"
+  ]
+ },
+ "2027-01-02": {
+  "warnings": 8,
+  "watch": [
+   "Kullu",
+   "Mandi",
+   "Ramban",
+   "Uttarkashi"
+  ]
+ }
+}

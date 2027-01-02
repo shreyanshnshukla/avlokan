@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a photo for landslide, flood, fire or cracks | Avlokan</title>
+<meta name="description" content="Choose a photo and an image model on your own phone says whether it looks like a landslide, a flood, a fire, a damaged building or a crack, and shows where. The photo never leaves your device.">
+<meta property="og:title" content="Check a photo for landslide, flood, fire or cracks | Avlokan"><meta property="og:description" content="Choose a photo and an image model on your own phone says whether it looks like a landslide, a flood, a fire, a damaged building or a crack, and shows where. The photo never leaves your device."><meta property="og:type" content="website">
+<meta property="og:url" content="https://shreyanshnshukla.github.io/avlokan/photo.html"><meta property="og:image" content="https://shreyanshnshukla.github.io/avlokan/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f7f1">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?ffdfe39615">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">Avlokan <span lang="hi">अवलोकन</span></a>
+<nav aria-label="Pages"><a href="index.html">Today</a><a href="explore.html">3D map</a><a href="lakes.html">Lakes</a><a href="photo.html" aria-current=page>Check a photo</a><a href="ready.html">Be ready</a><a href="about.html">How it works</a></nav>
+<a class="sos" href="tel:112">Emergency: 112</a>
+</div></header>
+<main id="main">
+<section class="check"><div class="wrap">
+  <h1>What does this photo show?</h1>
+  <p class="lead">Choose a photo of a slope, a street, a forest or a wall. The check says whether it looks like a landslide, a flood, a fire, damage or a crack, shows which part of the photo made it say so, and tells you what to do.</p>
+  <div class="photo" id="drop">
+    <div><div class="frame" id="frame">
+      <div class="shot" id="shot" hidden><img id="pic" alt="The photo you chose"><canvas id="where" aria-hidden="true" hidden></canvas></div>
+      <div class="empty" id="empty"><p>Your photo will appear here</p></div>
+    </div>
+    <p class="note" id="credit"></p>
+    <div class="wherebar" id="wherebar" hidden><button class="btn" id="wherebtn" aria-pressed="true">Show the plain photo</button><p class="note" id="wherenote"></p></div>
+    <div id="try" hidden><h2>No photo at hand? Try one of these</h2><div class="samples" id="samples"></div></div>
+    </div>
+    <div class="answer">
+      <p class="pickers"><label class="btn main" for="file">Choose a photo</label><input type="file" id="file" accept="image/*" class="hide"><label class="btn cam" for="cam">Take one now</label><input type="file" id="cam" accept="image/*" capture="environment" class="hide"></p>
+      <div id="out" aria-live="polite">
+        <p>The photo stays on this device. The first check downloads the model, about 55 MB, so Wi-Fi helps. After that it's quick.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+<section class="hold"><div class="wrap two">
+  <div><h2>What it knows</h2><p id="knows">It learned from 27,959 photos: 2,049 of landslides, 4,667 of floods, 2,593 of fires, 4,933 of damaged buildings and roads, 1,245 of cracks and 12,472 of ordinary places. On 3,121 other photos, 95 of 100 of its answers were right. For about 10 of 100 it says it can't tell. It mistakes about 3 of 100 ordinary photos for a disaster. It's good at cracks in walls and weak at cracks in roads, rock and old plaster.</p><p>It looks at the whole picture and compares. It doesn't measure anything, and it hasn't been to your slope.</p></div>
+  <div><h2>What it can't tell you</h2><p>Whether a crack is dangerous, whether a hill will fall, or whether a house is safe to enter. If people are in danger, don't wait for a photo check: leave, and call <a href="tel:112">112</a>.</p><p>It can say where a photo was taken only if the camera saved the location in the file. WhatsApp and most social apps remove it.</p></div>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+<div><p><b>Avlokan</b></p><p>A student project by Shreyansh Nandan Shukla, VIT Bhopal. It isn't a government service. Follow your district administration first.</p>
+<p><a href="https://github.com/shreyanshnshukla/avlokan">Code on GitHub</a></p></div>
+<dl><dt><a href="tel:112">112</a></dt><dd>Any emergency</dd><dt><a href="tel:1070">1070</a></dt><dd>State disaster control room</dd><dt><a href="tel:1077">1077</a></dt><dd>District disaster control room</dd></dl>
+<div><p>Satellite pictures: contains modified Copernicus Sentinel data. Any-place picture: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH. Weather: <a href="https://open-meteo.com">Open-Meteo</a>.</p></div>
+</div></footer>
+<script type="module" src="js/photo.js?ffdfe39615"></script>
+</body>
+</html>

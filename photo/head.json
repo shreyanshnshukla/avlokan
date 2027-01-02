@@ -1,0 +1,161 @@
+{
+ "made": "2026-12-27",
+ "model": "onnx-community/siglip2-base-patch16-224-ONNX, q4f16",
+ "classes": [
+  "landslide",
+  "flood",
+  "fire",
+  "damage",
+  "crack",
+  "ordinary"
+ ],
+ "sure": 0.7,
+ "hidden": 256,
+ "nets": 2,
+ "calm": 0.7399,
+ "parts": [
+  [
+   "w1",
+   393216
+  ],
+  [
+   "b1",
+   512
+  ],
+  [
+   "w2",
+   3072
+  ],
+  [
+   "b2",
+   12
+  ],
+  [
+   "wp",
+   4608
+  ]
+ ],
+ "photos": {
+  "landslide": 2049,
+  "flood": 4667,
+  "fire": 2593,
+  "damage": 4933,
+  "crack": 1245,
+  "ordinary": 12472
+ },
+ "tests": {
+  "official": {
+   "photos": 3121,
+   "answered": 0.899,
+   "right": 0.954,
+   "false_alarms": 0.034,
+   "missed": 0.017,
+   "found": {
+    "landslide": [
+     272,
+     331
+    ],
+    "flood": [
+     610,
+     700
+    ],
+    "fire": [
+     618,
+     690
+    ],
+    "damage": [
+     556,
+     700
+    ]
+   }
+  },
+  "by_eye": {
+   "photos": 586,
+   "answered": 0.925,
+   "right": 0.963,
+   "false_alarms": 0.034,
+   "missed": 0.019,
+   "found": {
+    "landslide": [
+     39,
+     47
+    ],
+    "flood": [
+     103,
+     106
+    ],
+    "fire": [
+     44,
+     45
+    ],
+    "damage": [
+     37,
+     40
+    ],
+    "crack": [
+     10,
+     26
+    ]
+   }
+  },
+  "wall_cracks": {
+   "photos": 120,
+   "answered": 0.992,
+   "right": 0.992,
+   "false_alarms": null,
+   "missed": 0.008,
+   "found": {
+    "crack": [
+     118,
+     120
+    ]
+   }
+  },
+  "old_check_on_its_four_kinds": {
+   "photos": 2431,
+   "answered": 0.868,
+   "right": 0.873,
+   "false_alarms": 0.14,
+   "missed": 0.036,
+   "found": {
+    "landslide": [
+     244,
+     331
+    ],
+    "flood": [
+     562,
+     700
+    ],
+    "damage": [
+     557,
+     700
+    ]
+   }
+  },
+  "new_check_on_the_same_photos": {
+   "photos": 2431,
+   "answered": 0.893,
+   "right": 0.948,
+   "false_alarms": 0.034,
+   "missed": 0.018,
+   "found": {
+    "landslide": [
+     272,
+     331
+    ],
+    "flood": [
+     610,
+     700
+    ],
+    "damage": [
+     556,
+     700
+    ]
+   }
+  }
+ },
+ "test": {
+  "result": "On 3,121 test photos picked by researchers and never used for training, it answered for 90 of 100, and 95 of 100 of those answers were right. It called 3 of 100 ordinary photos a disaster, and passed 2 of 100 disasters as ordinary. Cracks were tested apart: it recognised 118 of 120 phone photos of cracked walls, but only 10 of 26 mixed photos of cracks in roads, rock and old plaster",
+  "training": "It learned from 27,959 photos: 2,049 of landslides, 4,667 of floods, 2,593 of fires, 4,933 of damaged buildings and roads, 1,245 of cracks and 12,472 of ordinary places. On 3,121 other photos, 95 of 100 of its answers were right. For about 10 of 100 it says it can't tell. It mistakes about 3 of 100 ordinary photos for a disaster. It's good at cracks in walls and weak at cracks in roads, rock and old plaster."
+ }
+}

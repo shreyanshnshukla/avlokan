@@ -1,0 +1,27 @@
+{
+  "aoi": "bellandur",
+  "name": "Bellandur Lake",
+  "bbox": [
+    77.65211,
+    12.92031,
+    77.68185,
+    12.95005
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 194.78,
+  "scenes_total": 263,
+  "scenes_usable": 171,
+  "scenes_outliers_removed": 4,
+  "first_date": "2017-01-24",
+  "last_date": "2026-12-28",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -4.75,
+    "open_water_pre_monsoon_low_ha": -3.53,
+    "lake_extent_post_monsoon_ha": 0.14,
+    "vegetated_share_post_monsoon": 0.025
+  },
+  "before_after_dates": null
+}

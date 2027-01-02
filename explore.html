@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Any place in India in 3D | Avlokan</title>
+<meta name="description" content="Type a village or town and see it in 3D: how steep the ground is, where streams run, and the rain coming in the next three days.">
+<meta property="og:title" content="Any place in India in 3D | Avlokan"><meta property="og:description" content="Type a village or town and see it in 3D: how steep the ground is, where streams run, and the rain coming in the next three days."><meta property="og:type" content="website">
+<meta property="og:url" content="https://shreyanshnshukla.github.io/avlokan/explore.html"><meta property="og:image" content="https://shreyanshnshukla.github.io/avlokan/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f7f1">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?ffdfe39615">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">Avlokan <span lang="hi">अवलोकन</span></a>
+<nav aria-label="Pages"><a href="index.html">Today</a><a href="explore.html" aria-current=page>3D map</a><a href="lakes.html">Lakes</a><a href="photo.html">Check a photo</a><a href="ready.html">Be ready</a><a href="about.html">How it works</a></nav>
+<a class="sos" href="tel:112">Emergency: 112</a>
+</div></header>
+<main id="main">
+<div class="explore">
+  <div class="model" id="model">
+    <div class="tools" role="group" aria-label="What to show">
+      <button class="btn" id="steep" aria-pressed="false">Steepness</button>
+      <button class="btn" id="water" aria-pressed="true">Streams</button>
+      <button class="btn" id="lines" aria-pressed="false">Height lines</button>
+    </div>
+    <button class="divider" id="divider" hidden role="slider" aria-label="Line between the before and after pictures" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button>
+    <div class="when l" id="was" hidden></div><div class="when r" id="now" hidden></div>
+    <div class="key" id="key" hidden><i></i><span><b>Flat</b><b>30°</b><b>60°</b></span></div>
+    <p class="busy" id="busy" role="status">Building the ground…</p>
+  </div>
+  <aside class="side">
+    <h1>See your own place in 3D</h1>
+    <form class="find" id="find"><input class="field" id="q" name="q" autocomplete="off" aria-label="Village, town or city" placeholder="Village, town or city"><button class="btn main">Find</button></form>
+    <ul class="found" id="found" hidden></ul>
+    <div class="tries"><button data-at="here">Use my location</button><button data-at="30.5554,79.5644" data-name="Joshimath, Uttarakhand">Joshimath</button><button data-at="31.1048,77.1734" data-name="Shimla, Himachal Pradesh">Shimla</button><button data-at="27.0410,88.2663" data-name="Darjeeling, West Bengal">Darjeeling</button><button data-at="10.0889,77.0595" data-name="Munnar, Kerala">Munnar</button></div>
+    <h2>Two disasters, before and after</h2>
+    <div class="tries"><button data-case="wayanad">Wayanad, 2024</button><button data-case="dharali">Dharali, 2025</button></div>
+    <div id="about" aria-live="polite"></div>
+  </aside>
+</div>
+
+</main>
+<footer class="foot"><div class="wrap">
+<div><p><b>Avlokan</b></p><p>A student project by Shreyansh Nandan Shukla, VIT Bhopal. It isn't a government service. Follow your district administration first.</p>
+<p><a href="https://github.com/shreyanshnshukla/avlokan">Code on GitHub</a></p></div>
+<dl><dt><a href="tel:112">112</a></dt><dd>Any emergency</dd><dt><a href="tel:1070">1070</a></dt><dd>State disaster control room</dd><dt><a href="tel:1077">1077</a></dt><dd>District disaster control room</dd></dl>
+<div><p>Satellite pictures: contains modified Copernicus Sentinel data. Any-place picture: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH. Weather: <a href="https://open-meteo.com">Open-Meteo</a>.</p></div>
+</div></footer>
+<script type="module" src="js/explore.js?ffdfe39615"></script>
+</body>
+</html>

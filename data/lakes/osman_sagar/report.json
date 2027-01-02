@@ -1,0 +1,27 @@
+{
+  "aoi": "osman_sagar",
+  "name": "Osman Sagar",
+  "bbox": [
+    78.25028,
+    17.33429,
+    78.32792,
+    17.41193
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 1845.07,
+  "scenes_total": 377,
+  "scenes_usable": 269,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-02-03",
+  "last_date": "2026-12-28",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": 70.82,
+    "open_water_pre_monsoon_low_ha": 81.32,
+    "lake_extent_post_monsoon_ha": 11.32,
+    "vegetated_share_post_monsoon": -0.0355
+  },
+  "before_after_dates": null
+}

@@ -1,0 +1,1839 @@
+{
+ "at": "2027-01-02T06:23+00:00",
+ "warnings": {
+  "ok": true,
+  "at": "2027-01-02T06:23+00:00",
+  "list": [
+   {
+    "title": "Avalanche with high danger level is likely to occur above 2200 metres over Bandipora, Ganderbal in next 24 hours.",
+    "by": "Jammu and Kashmir SDMA",
+    "state": "Jammu and Kashmir",
+    "event": "Avalanche",
+    "severity": "Severe",
+    "areas": "Bandipora,Ganderbal districts of Jammu and Kashmir",
+    "do": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+    "at": "2027-01-01T10:14+00:00",
+    "until": "2027-01-02T12:00+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798363312011"
+   },
+   {
+    "title": "Avalanche with high danger level is likely to occur above 4200 metres over Leh Ladakh in next 24 hours.",
+    "by": "DGRE Chandigarh",
+    "state": "Chandigarh",
+    "event": "Avalanche",
+    "severity": "Severe",
+    "areas": "Leh Ladakh district of Ladakh",
+    "do": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+    "at": "2027-01-01T10:12+00:00",
+    "until": "2027-01-02T12:00+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798365002040"
+   },
+   {
+    "title": "Avalanche with high danger level is likely to occur above 2800 metres over Kargil in next 24 hours.",
+    "by": "DGRE Chandigarh",
+    "state": "Chandigarh",
+    "event": "Avalanche",
+    "severity": "Severe",
+    "areas": "Kargil district of Ladakh",
+    "do": "Suspend all movement. Evacuate from all settlements near avalanche path.",
+    "at": "2027-01-01T10:12+00:00",
+    "until": "2027-01-02T12:00+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798364631040"
+   },
+   {
+    "title": "Avalanche with medium danger level is likely to occur above 2200 metres over Baramulla, Kupwara in next 24 hours.",
+    "by": "Jammu and Kashmir SDMA",
+    "state": "Jammu and Kashmir",
+    "event": "Avalanche",
+    "severity": "Moderate",
+    "areas": "Baramulla,Kupwara districts of Jammu and Kashmir",
+    "do": "Restrict movement to only carefully selected safer routes with extreme care. Evacuate from unprotected settlements near the avalanche path.",
+    "at": "2027-01-01T10:15+00:00",
+    "until": "2027-01-02T12:00+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798362955011"
+   },
+   {
+    "title": "2027/01/01 13:58 (WATCH) Dense fog likely to occur at isolated places in Haridwar, Udham Singh Nagar districts and plains of Dehradun, Pauri, Nainital, Champawat districts of Uttarakhand during next 24 hours",
+    "by": "Uttarakhand SDMA",
+    "state": "Uttarakhand",
+    "event": "Dense Fog",
+    "severity": "Moderate",
+    "areas": "6 districts of Uttarakhand",
+    "do": "Please follow SDMA guidelines.",
+    "at": "2027-01-01T08:37+00:00",
+    "until": "2027-01-02T08:28+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798792488498009"
+   },
+   {
+    "title": "Avalanche with low danger level is likely to occur above 2900 metres over Chamba, Kinnaur, Kullu, Lahul and Spiti in next 24 hours.",
+    "by": "Himachal Pradesh SDMA",
+    "state": "Himachal Pradesh",
+    "event": "Avalanche",
+    "severity": "Minor",
+    "areas": "4 districts of Himachal Pradesh",
+    "do": "Valley movement with care. Avoid movement on slopes.",
+    "at": "2027-01-01T11:49+00:00",
+    "until": "2027-01-02T12:00+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798801268205014"
+   },
+   {
+    "title": "Avalanche with low danger level is likely to occur above 3000 metres over Chamoli, Pithoragarh, Rudraprayag, Uttarkashi in next 24 hours.",
+    "by": "Uttarakhand SDMA",
+    "state": "Uttarakhand",
+    "event": "Avalanche",
+    "severity": "Minor",
+    "areas": "4 districts of Uttarakhand",
+    "do": "Valley movement with care. Avoid movement on slopes.",
+    "at": "2027-01-01T11:00+00:00",
+    "until": "2027-01-02T12:00+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798801137418009"
+   },
+   {
+    "title": "Avalanche with low danger level is likely to occur above 2200 metres over Anantnag, Doda, Kishtwar, Kulgam, Poonch, Ramban in next 24 hours.",
+    "by": "Jammu and Kashmir SDMA",
+    "state": "Jammu and Kashmir",
+    "event": "Avalanche",
+    "severity": "Minor",
+    "areas": "6 districts of Jammu and Kashmir",
+    "do": "Valley movement with care. Avoid movement on slopes.",
+    "at": "2027-01-01T10:17+00:00",
+    "until": "2027-01-02T12:00+00:00",
+    "link": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1798798361759011"
+   }
+  ]
+ },
+ "rain": {
+  "ok": true,
+  "at": "2027-01-02T06:23+00:00",
+  "years": [
+   2022,
+   2023,
+   2024,
+   2025,
+   2026
+  ],
+  "places": [
+   {
+    "key": "kullu",
+    "place": "Manali",
+    "district": "Kullu",
+    "state": "Himachal Pradesh",
+    "lat": 32.24,
+    "lon": 77.19,
+    "level_name": "Watch",
+    "level": 1,
+    "share": 0.85,
+    "hours": 48,
+    "mm": 63.7,
+    "watch_mm": 40.1,
+    "warning_mm": 74.6,
+    "peak": "2027-01-05T05:00",
+    "days": [
+     [
+      "2026-12-26",
+      2.7
+     ],
+     [
+      "2026-12-27",
+      20.3
+     ],
+     [
+      "2026-12-28",
+      56.9
+     ],
+     [
+      "2026-12-29",
+      24.4
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      3.4
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      4.0
+     ],
+     [
+      "2027-01-03",
+      23.3
+     ],
+     [
+      "2027-01-04",
+      35.3
+     ],
+     [
+      "2027-01-05",
+      12.2
+     ]
+    ]
+   },
+   {
+    "key": "mandi",
+    "place": "Mandi",
+    "district": "Mandi",
+    "state": "Himachal Pradesh",
+    "lat": 31.71,
+    "lon": 76.93,
+    "level_name": "Watch",
+    "level": 1,
+    "share": 0.52,
+    "hours": 24,
+    "mm": 27.5,
+    "watch_mm": 19.4,
+    "warning_mm": 52.4,
+    "peak": "2027-01-05T07:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      5.5
+     ],
+     [
+      "2026-12-28",
+      20.8
+     ],
+     [
+      "2026-12-29",
+      15.4
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      1.3
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      1.0
+     ],
+     [
+      "2027-01-05",
+      26.5
+     ]
+    ]
+   },
+   {
+    "key": "ramban",
+    "place": "Ramban",
+    "district": "Ramban",
+    "state": "Jammu and Kashmir",
+    "lat": 33.24,
+    "lon": 75.24,
+    "level_name": "Watch",
+    "level": 1,
+    "share": 0.44,
+    "hours": 24,
+    "mm": 20.8,
+    "watch_mm": 16.6,
+    "warning_mm": 47.4,
+    "peak": "2027-01-04T06:00",
+    "days": [
+     [
+      "2026-12-26",
+      87.4
+     ],
+     [
+      "2026-12-27",
+      124.7
+     ],
+     [
+      "2026-12-28",
+      5.5
+     ],
+     [
+      "2026-12-29",
+      0.2
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.4
+     ],
+     [
+      "2027-01-03",
+      15.7
+     ],
+     [
+      "2027-01-04",
+      6.6
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "uttarkashi",
+    "place": "Dharali and Harsil",
+    "district": "Uttarkashi",
+    "state": "Uttarakhand",
+    "lat": 31.04,
+    "lon": 78.78,
+    "level_name": "Watch",
+    "level": 1,
+    "share": 0.37,
+    "hours": 24,
+    "mm": 11.5,
+    "watch_mm": 10.6,
+    "warning_mm": 30.8,
+    "peak": "2027-01-03T02:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      3.5
+     ],
+     [
+      "2026-12-28",
+      13.2
+     ],
+     [
+      "2026-12-29",
+      8.7
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      4.1
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      10.2
+     ],
+     [
+      "2027-01-03",
+      1.5
+     ],
+     [
+      "2027-01-04",
+      1.4
+     ],
+     [
+      "2027-01-05",
+      0.2
+     ]
+    ]
+   },
+   {
+    "key": "chamba",
+    "place": "Bharmour",
+    "district": "Chamba",
+    "state": "Himachal Pradesh",
+    "lat": 32.44,
+    "lon": 76.54,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.44,
+    "hours": 24,
+    "mm": 25.6,
+    "watch_mm": 26.7,
+    "warning_mm": 58.2,
+    "peak": "2027-01-03T16:00",
+    "days": [
+     [
+      "2026-12-26",
+      7.3
+     ],
+     [
+      "2026-12-27",
+      12.9
+     ],
+     [
+      "2026-12-28",
+      59.9
+     ],
+     [
+      "2026-12-29",
+      26.7
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.4
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      8.8
+     ],
+     [
+      "2027-01-03",
+      18.6
+     ],
+     [
+      "2027-01-04",
+      11.8
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "chamoli",
+    "place": "Joshimath",
+    "district": "Chamoli",
+    "state": "Uttarakhand",
+    "lat": 30.55,
+    "lon": 79.56,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.18,
+    "hours": 72,
+    "mm": 12.5,
+    "watch_mm": 31.3,
+    "warning_mm": 68.5,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      17.3
+     ],
+     [
+      "2026-12-28",
+      39.8
+     ],
+     [
+      "2026-12-29",
+      28.9
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.1
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      2.0
+     ],
+     [
+      "2027-01-03",
+      1.2
+     ],
+     [
+      "2027-01-04",
+      0.6
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "kinnaur",
+    "place": "Nigulsari",
+    "district": "Kinnaur",
+    "state": "Himachal Pradesh",
+    "lat": 31.55,
+    "lon": 77.95,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.16,
+    "hours": 24,
+    "mm": 5.1,
+    "watch_mm": 17.3,
+    "warning_mm": 32.7,
+    "peak": "2027-01-03T14:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.3
+     ],
+     [
+      "2026-12-28",
+      14.6
+     ],
+     [
+      "2026-12-29",
+      17.6
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      1.1
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      2.2
+     ],
+     [
+      "2027-01-03",
+      3.7
+     ],
+     [
+      "2027-01-04",
+      1.6
+     ],
+     [
+      "2027-01-05",
+      0.6
+     ]
+    ]
+   },
+   {
+    "key": "shimla",
+    "place": "Shimla",
+    "district": "Shimla",
+    "state": "Himachal Pradesh",
+    "lat": 31.1,
+    "lon": 77.17,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.09,
+    "hours": 24,
+    "mm": 3.8,
+    "watch_mm": 18.4,
+    "warning_mm": 40.5,
+    "peak": "2027-01-05T11:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      6.4
+     ],
+     [
+      "2026-12-28",
+      12.3
+     ],
+     [
+      "2026-12-29",
+      10.0
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.3
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      1.9
+     ],
+     [
+      "2027-01-03",
+      0.8
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      4.8
+     ]
+    ]
+   },
+   {
+    "key": "nilgiris",
+    "place": "Coonoor",
+    "district": "The Nilgiris",
+    "state": "Tamil Nadu",
+    "lat": 11.35,
+    "lon": 76.8,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.08,
+    "hours": 24,
+    "mm": 3.2,
+    "watch_mm": 24.1,
+    "warning_mm": 38.2,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      3.2
+     ],
+     [
+      "2026-12-27",
+      3.1
+     ],
+     [
+      "2026-12-28",
+      1.4
+     ],
+     [
+      "2026-12-29",
+      1.1
+     ],
+     [
+      "2026-12-30",
+      1.2
+     ],
+     [
+      "2026-12-31",
+      1.4
+     ],
+     [
+      "2027-01-01",
+      2.1
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      3.1
+     ]
+    ]
+   },
+   {
+    "key": "pithoragarh",
+    "place": "Munsiyari",
+    "district": "Pithoragarh",
+    "state": "Uttarakhand",
+    "lat": 30.07,
+    "lon": 80.24,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.06,
+    "hours": 72,
+    "mm": 8.8,
+    "watch_mm": 74.3,
+    "warning_mm": 139.6,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      2.7
+     ],
+     [
+      "2026-12-28",
+      23.4
+     ],
+     [
+      "2026-12-29",
+      17.2
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.1
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      1.2
+     ],
+     [
+      "2027-01-03",
+      3.5
+     ],
+     [
+      "2027-01-04",
+      1.1
+     ],
+     [
+      "2027-01-05",
+      0.2
+     ]
+    ]
+   },
+   {
+    "key": "tehri",
+    "place": "Ghansali",
+    "district": "Tehri Garhwal",
+    "state": "Uttarakhand",
+    "lat": 30.43,
+    "lon": 78.65,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.05,
+    "hours": 72,
+    "mm": 5.2,
+    "watch_mm": 67.0,
+    "warning_mm": 105.9,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.3
+     ],
+     [
+      "2026-12-28",
+      8.0
+     ],
+     [
+      "2026-12-29",
+      8.7
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.1
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "rudraprayag",
+    "place": "Kedarnath valley",
+    "district": "Rudraprayag",
+    "state": "Uttarakhand",
+    "lat": 30.6,
+    "lon": 79.05,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.04,
+    "hours": 24,
+    "mm": 3.7,
+    "watch_mm": 54.5,
+    "warning_mm": 91.3,
+    "peak": "2027-01-03T15:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      16.3
+     ],
+     [
+      "2026-12-28",
+      38.9
+     ],
+     [
+      "2026-12-29",
+      17.0
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.7
+     ],
+     [
+      "2027-01-01",
+      0.1
+     ],
+     [
+      "2027-01-02",
+      2.7
+     ],
+     [
+      "2027-01-03",
+      1.3
+     ],
+     [
+      "2027-01-04",
+      1.9
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "darjeeling",
+    "place": "Darjeeling",
+    "district": "Darjeeling",
+    "state": "West Bengal",
+    "lat": 27.04,
+    "lon": 88.26,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.04,
+    "hours": 24,
+    "mm": 3.8,
+    "watch_mm": 37.8,
+    "warning_mm": 99.9,
+    "peak": "2027-01-02T02:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.2
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.1
+     ],
+     [
+      "2026-12-31",
+      0.9
+     ],
+     [
+      "2027-01-01",
+      3.7
+     ],
+     [
+      "2027-01-02",
+      0.2
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "mangan",
+    "place": "Mangan",
+    "district": "Mangan",
+    "state": "Sikkim",
+    "lat": 27.51,
+    "lon": 88.53,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.02,
+    "hours": 24,
+    "mm": 2.5,
+    "watch_mm": 88.5,
+    "warning_mm": 144.2,
+    "peak": "2027-01-02T01:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      1.1
+     ],
+     [
+      "2026-12-29",
+      3.7
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      2.2
+     ],
+     [
+      "2027-01-02",
+      0.3
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.4
+     ]
+    ]
+   },
+   {
+    "key": "idukki",
+    "place": "Munnar",
+    "district": "Idukki",
+    "state": "Kerala",
+    "lat": 10.09,
+    "lon": 77.06,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.01,
+    "hours": 72,
+    "mm": 3.1,
+    "watch_mm": 129.1,
+    "warning_mm": 255.6,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      7.8
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.1
+     ],
+     [
+      "2026-12-29",
+      2.4
+     ],
+     [
+      "2026-12-30",
+      0.9
+     ],
+     [
+      "2026-12-31",
+      0.3
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.4
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.1
+     ],
+     [
+      "2027-01-05",
+      2.9
+     ]
+    ]
+   },
+   {
+    "key": "wayanad",
+    "place": "Meppadi and Mundakkai",
+    "district": "Wayanad",
+    "state": "Kerala",
+    "lat": 11.49,
+    "lon": 76.14,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 48,
+    "mm": 0.4,
+    "watch_mm": 89.0,
+    "warning_mm": 161.2,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      2.0
+     ],
+     [
+      "2026-12-27",
+      0.6
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.4
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "kodagu",
+    "place": "Madikeri",
+    "district": "Kodagu",
+    "state": "Karnataka",
+    "lat": 12.42,
+    "lon": 75.74,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 24,
+    "mm": 0.0,
+    "watch_mm": 36.7,
+    "warning_mm": 74.3,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      1.0
+     ],
+     [
+      "2026-12-27",
+      0.4
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "raigad",
+    "place": "Mahad and Poladpur",
+    "district": "Raigad",
+    "state": "Maharashtra",
+    "lat": 18.02,
+    "lon": 73.5,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 24,
+    "mm": 0.0,
+    "watch_mm": 50.6,
+    "warning_mm": 85.9,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "kalimpong",
+    "place": "Kalimpong",
+    "district": "Kalimpong",
+    "state": "West Bengal",
+    "lat": 27.06,
+    "lon": 88.47,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 24,
+    "mm": 0.0,
+    "watch_mm": 47.1,
+    "warning_mm": 106.0,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "tamenglong",
+    "place": "Noney",
+    "district": "Noney",
+    "state": "Manipur",
+    "lat": 24.85,
+    "lon": 93.62,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 24,
+    "mm": 0.0,
+    "watch_mm": 26.8,
+    "warning_mm": 44.4,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "kozhikode",
+    "place": "Vilangad",
+    "district": "Kozhikode",
+    "state": "Kerala",
+    "lat": 11.73,
+    "lon": 75.79,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 48,
+    "mm": 0.3,
+    "watch_mm": 92.5,
+    "warning_mm": 176.6,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      2.2
+     ],
+     [
+      "2026-12-27",
+      1.9
+     ],
+     [
+      "2026-12-28",
+      0.4
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.3
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "uttarakannada",
+    "place": "Shirur and Ankola",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "lat": 14.69,
+    "lon": 74.43,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 72,
+    "mm": 0.6,
+    "watch_mm": 164.4,
+    "warning_mm": 242.6,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.7
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "pune",
+    "place": "Malin and Bhimashankar",
+    "district": "Pune",
+    "state": "Maharashtra",
+    "lat": 19.16,
+    "lon": 73.69,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 72,
+    "mm": 0.3,
+    "watch_mm": 93.8,
+    "warning_mm": 155.7,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.1
+     ],
+     [
+      "2026-12-28",
+      1.8
+     ],
+     [
+      "2026-12-29",
+      0.7
+     ],
+     [
+      "2026-12-30",
+      0.1
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "aizawl",
+    "place": "Aizawl",
+    "district": "Aizawl",
+    "state": "Mizoram",
+    "lat": 23.73,
+    "lon": 92.72,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 24,
+    "mm": 0.0,
+    "watch_mm": 24.8,
+    "warning_mm": 42.1,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.0
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "papumpare",
+    "place": "Itanagar",
+    "district": "Papum Pare",
+    "state": "Arunachal Pradesh",
+    "lat": 27.09,
+    "lon": 93.61,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 72,
+    "mm": 0.4,
+    "watch_mm": 110.0,
+    "warning_mm": 182.6,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.4
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   },
+   {
+    "key": "eastkhasi",
+    "place": "Cherrapunji",
+    "district": "East Khasi Hills",
+    "state": "Meghalaya",
+    "lat": 25.28,
+    "lon": 91.72,
+    "level_name": "Normal",
+    "level": 0,
+    "share": 0.0,
+    "hours": 48,
+    "mm": 0.7,
+    "watch_mm": 105.4,
+    "warning_mm": 241.2,
+    "peak": "2027-01-01T12:00",
+    "days": [
+     [
+      "2026-12-26",
+      0.0
+     ],
+     [
+      "2026-12-27",
+      0.0
+     ],
+     [
+      "2026-12-28",
+      0.0
+     ],
+     [
+      "2026-12-29",
+      0.0
+     ],
+     [
+      "2026-12-30",
+      0.8
+     ],
+     [
+      "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
+      0.0
+     ],
+     [
+      "2027-01-02",
+      0.0
+     ],
+     [
+      "2027-01-03",
+      0.0
+     ],
+     [
+      "2027-01-04",
+      0.0
+     ],
+     [
+      "2027-01-05",
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "news": {
+  "ok": true,
+  "at": "2027-01-02T06:23+00:00",
+  "list": [
+   {
+    "title": "More Snowfall Expected, Avalanche Threat In Himalayas Is Far From Over",
+    "link": "https://www.ndtv.com/india-news/as-more-snowfall-expected-why-avalanche-threat-in-himalayas-is-far-from-over-12539239#publisher=newsstand",
+    "by": "NDTV",
+    "at": "2027-01-02T00:28+00:00"
+   },
+   {
+    "title": "Indian rescuers recover 51 bodies from avalanche-hit Kashmir village",
+    "link": "http://www.indiagazette.com/news/279537417/indian-rescuers-recover-51-bodies-from-avalanche-hit-kashmir-village",
+    "by": "indiagazette.com",
+    "at": "2027-01-01T19:30+00:00"
+   },
+   {
+    "title": "Gurez avalanche tragedy: Rescue and relief operations intensify – The Indian Awaaz",
+    "link": "https://theindianawaaz.com/gurez-avalanche-tragedy-rescue-and-relief-operations-intensify/",
+    "by": "theindianawaaz.com",
+    "at": "2027-01-01T17:30+00:00"
+   },
+   {
+    "title": "13 killed, woman missing after avalanche hits another Gurez village in Jammu and Kashmir",
+    "link": "https://www.tribuneindia.com/news/j-k/13-killed-woman-missing-after-another-avalanche-hits-gurez-village/",
+    "by": "tribuneindia.com",
+    "at": "2027-01-01T15:30+00:00"
+   },
+   {
+    "title": "J - K: Indian Army rescues 84 from Gurez Valley following avalanche",
+    "link": "http://www.indiagazette.com/news/279537142/j-k-indian-army-rescues-84-from-gurez-valley-following-avalanche",
+    "by": "indiagazette.com",
+    "at": "2027-01-01T14:15+00:00"
+   },
+   {
+    "title": "How 10 feet of snowfall triggered deadly avalanches in Jammu and Kashmir Gurez",
+    "link": "https://www.moneycontrol.com/news/india/how-10-feet-of-snowfall-triggered-deadly-avalanches-in-jammu-and-kashmir-s-gurez-14115094.html",
+    "by": "moneycontrol.com",
+    "at": "2027-01-01T14:15+00:00"
+   },
+   {
+    "title": "31 bodies recovered, several still missing: JK Dy CM Surinder Choudhary says Army, Air Force and NDRF involved in Gurez rescue operation",
+    "link": "http://www.indiagazette.com/news/279537256/31-bodies-recovered-several-still-missing-jk-dy-cm-surinder-choudhary-says-army-air-force-and-ndrf-involved-in-gurez-rescue-operation",
+    "by": "indiagazette.com",
+    "at": "2027-01-01T14:15+00:00"
+   },
+   {
+    "title": "3. 7 - Magnitude Earthquake Jolts Bihar, Tremors Felt in Patna",
+    "link": "https://www.deccanchronicle.com/nation/37-magnitude-earthquake-jolts-bihar-tremors-felt-in-patna-2019124",
+    "by": "deccanchronicle.com",
+    "at": "2027-01-01T14:00+00:00"
+   },
+   {
+    "title": "Earthquake with magnitude of 3. 7 hits Bihar, no casualties reported",
+    "link": "https://www.thehindubusinessline.com/news/earthquake-with-magnitude-of-37-hits-bihar-no-casualties-reported/article71879830.ece",
+    "by": "thehindubusinessline.com",
+    "at": "2027-01-01T13:45+00:00"
+   },
+   {
+    "title": "JK: Rescue teams, including NDRF, reach Gurez with relief material for rescue operations",
+    "link": "http://www.indiagazette.com/news/279536886/jk-rescue-teams-including-ndrf-reach-gurez-with-relief-material-for-rescue-operations",
+    "by": "indiagazette.com",
+    "at": "2027-01-01T12:15+00:00"
+   },
+   {
+    "title": "Indian Army inducts 10 - member avalanche rescue team in Gurez GG Sheikh village",
+    "link": "http://www.calcuttanews.net/news/279537152/indian-army-inducts-10-member-avalanche-rescue-team-in-gurez-gg-sheikh-village",
+    "by": "calcuttanews.net",
+    "at": "2027-01-01T11:30+00:00"
+   },
+   {
+    "title": "PM Modi Announces Relief for Avalanche Victims in Jammu and Kashmir",
+    "link": "https://www.sentinelassam.com/more-news/national-news/pm-modi-announces-relief-for-avalanche-victims-in-jammu-and-kashmir",
+    "by": "sentinelassam.com",
+    "at": "2027-01-01T10:15+00:00"
+   },
+   {
+    "title": "SDRF rescues 16 tourists stranded at Uttarakhand's Panchachuli base camp amid heavy snowfall",
+    "link": "https://www.hindustantimes.com/india-news/sdrf-rescues-16-tourists-stranded-at-uttarakhands-panchachuli-base-camp-amid-heavy-snowfall-101798784753412.html",
+    "by": "Hindustan Times",
+    "at": "2027-01-01T06:35+00:00"
+   },
+   {
+    "title": "Days after avalanche, 7-year-old boy found alive in Jammu and Kashmir's Gurez",
+    "link": "https://www.hindustantimes.com/india-news/days-after-avalanche-boy-found-alive-in-jammu-and-kashmirs-gurez-101798771298302.html",
+    "by": "Hindustan Times",
+    "at": "2027-01-01T04:13+00:00"
+   },
+   {
+    "title": "The 22 December 2026 landslide at San Gabán, Puno, Peru",
+    "link": "https://eos.org/thelandslideblog/san-gaban-1",
+    "by": "The Landslide Blog",
+    "at": "2026-12-23T15:35+00:00"
+   },
+   {
+    "title": "A rockslide on I-64 in Virginia and an update on the Mount Maunganui landslide in New Zealand",
+    "link": "https://eos.org/thelandslideblog/mount-maunganui-and-i-64",
+    "by": "The Landslide Blog",
+    "at": "2026-12-17T08:21+00:00"
+   },
+   {
+    "title": "The progressive development of the secondary landslide from the 30 October 2026 GLOF at Sintaphu Lake in Bhutan",
+    "link": "https://eos.org/thelandslideblog/sintaphu-lake-glof-2",
+    "by": "The Landslide Blog",
+    "at": "2026-12-16T10:04+00:00"
+   }
+  ],
+  "failed": []
+ }
+}

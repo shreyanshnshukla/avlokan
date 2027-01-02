@@ -1,0 +1,27 @@
+{
+  "aoi": "ana_sagar",
+  "name": "Ana Sagar",
+  "bbox": [
+    74.60779,
+    26.46289,
+    74.63753,
+    26.49263
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 305.24,
+  "scenes_total": 472,
+  "scenes_usable": 262,
+  "scenes_outliers_removed": 4,
+  "first_date": "2017-01-03",
+  "last_date": "2026-12-27",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": -0.81,
+    "open_water_pre_monsoon_low_ha": -7.58,
+    "lake_extent_post_monsoon_ha": -0.37,
+    "vegetated_share_post_monsoon": 0.0022
+  },
+  "before_after_dates": null
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Avlokan works | Avlokan</title>
+<meta name="description" content="What Avlokan does, where its machine learning runs, how it was tested on real disasters, and what it can&#x27;t do.">
+<meta property="og:title" content="How Avlokan works | Avlokan"><meta property="og:description" content="What Avlokan does, where its machine learning runs, how it was tested on real disasters, and what it can&#x27;t do."><meta property="og:type" content="website">
+<meta property="og:url" content="https://shreyanshnshukla.github.io/avlokan/about.html"><meta property="og:image" content="https://shreyanshnshukla.github.io/avlokan/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f7f1">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?ffdfe39615">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">Avlokan <span lang="hi">अवलोकन</span></a>
+<nav aria-label="Pages"><a href="index.html">Today</a><a href="explore.html">3D map</a><a href="lakes.html">Lakes</a><a href="photo.html">Check a photo</a><a href="ready.html">Be ready</a><a href="about.html" aria-current=page>How it works</a></nav>
+<a class="sos" href="tel:112">Emergency: 112</a>
+</div></header>
+<main id="main">
+<section class="how"><div class="wrap">
+  <h1>How Avlokan works</h1>
+  <p class="lead">Avlokan means <em>to look over with care</em> in Hindi. The idea is simple: satellites photograph all of India every few days and the pictures are free. Most changes on the ground, such as a shrinking lake, a new building in a floodway or a fresh scar on a hill, show up in them long before anyone files a report.</p>
+
+  <h2>What it does</h2>
+  <ol class="flow">
+    <li><h3>Collects</h3><p>Pictures from the European Sentinel-2 satellites (10 m to a pixel), Sentinel-1 radar that sees through cloud, a height model of the ground, and the rain forecast.</p></li>
+    <li><h3>Compares</h3><p>Throws away clouds, then compares the same place in the same season across years. Water, plants, buildings and bare soil each reflect light in their own way.</p></li>
+    <li><h3>Finds</h3><p>Lakes that shrink, new building close to water, land that floods, and slopes that lost their plants and look like landslides.</p></li>
+    <li><h3>Asks a person</h3><p>Every find goes to a private review desk. A person looks at the pictures and confirms or rejects it. Only then can a report be prepared for the right office.</p></li>
+  </ol>
+
+  <h2>Where the machine learning runs</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Part</th><th>What does the work</th><th>Which computer</th></tr></thead>
+    <tbody>
+      <tr><td>Photo check on this site</td><td>SigLIP 2, an image model by Google, with a small network trained for Avlokan on top. It was taught on GitHub's computers</td><td>Yours. The model is downloaded to your phone or laptop and the photo stays there</td></tr>
+      <tr><td>3D map of any place</td><td>Slope and water-flow calculations, no learning</td><td>Yours, in the browser</td></tr>
+      <tr><td>Daily warnings, rain and news</td><td>Python program, rain compared with five past monsoons, no learning</td><td>GitHub's, every six hours</td></tr>
+      <tr><td>Lakes</td><td>Light measurements with fixed rules, no learning</td><td>GitHub's, whenever a new satellite picture arrives. The pictures come from Microsoft Planetary Computer</td></tr>
+      <tr><td>Floods and landslides</td><td>Light and terrain measurements with fixed rules, no learning</td><td>The project's laptop. The pictures come from Microsoft Planetary Computer</td></tr>
+      <tr><td>City growth</td><td>Impact Observatory's yearly land-cover map, made by their deep-learning model</td><td>Theirs. Avlokan compares the years on the laptop</td></tr>
+    </tbody>
+  </table></div>
+  <p>There is no paid server. Nothing you type or upload here is sent to Avlokan. Place searches go to Open-Meteo, and map tiles come from AWS and EOX.</p>
+
+  <h2>How it was tested</h2>
+  <p>A method that can't find a disaster everyone knows about shouldn't be trusted on a new one. So the landslide finder has to find two that were already mapped by others.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Test</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><a href="explore.html#wayanad">Wayanad, 30 July 2024</a></td><td>Found, 4 m from the published position, with no other place marked in the area</td></tr>
+      <tr><td><a href="explore.html#dharali">Dharali, 5 August 2025</a></td><td>Found, 83 m from the published position, along with 6 other places. The method was improved using this case, so it's a weaker test</td></tr>
+      <tr><td>Unusual rain before 7 deadly landslides, 2022 to 2025</td><td>Flagged as unusual before 5 of the 7, and very unusual before 2. It would have missed 2 completely</td></tr>
+      <tr><td>Photo check</td><td id="phototest">On 3,121 test photos picked by researchers and never used for training, it answered for 90 of 100, and 95 of 100 of those answers were right. It called 3 of 100 ordinary photos a disaster, and passed 2 of 100 disasters as ordinary. Cracks were tested apart: it recognised 118 of 120 phone photos of cracked walls, but only 10 of 26 mixed photos of cracks in roads, rock and old plaster</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What it can't do</h2>
+  <ul class="plain">
+    <li>It can't predict when or where a slope will fall.</li>
+    <li>It can't see through monsoon cloud with ordinary pictures, so a new slide may stay hidden for days or weeks.</li>
+    <li>From space, it can't see anything smaller than about 20 to 30 m, such as a cracked wall or a small cut behind a house.</li>
+    <li>It doesn't issue warnings. In India only the official agencies do, and this site passes theirs on.</li>
+    <li>Finds that nobody has checked are not shown here.</li>
+  </ul>
+
+  <h2>Who made it</h2>
+  <p>Shreyansh Nandan Shukla, a B.Tech student of AI and machine learning at VIT Bhopal University. The <a href="https://github.com/shreyanshnshukla/avlokan">code is on GitHub</a>, including the tests.</p>
+  <h3 style="margin-top:2rem">Data and tools</h3>
+  <p class="note">Copernicus Sentinel-1 and Sentinel-2 (ESA). Copernicus DEM. JRC Global Surface Water. Land cover by Impact Observatory and Esri, CC BY 4.0. Terrain Tiles on AWS by Mapzen, from SRTM and other public sources. <a href="https://s2maps.eu">Sentinel-2 cloudless 2024</a> by EOX IT Services GmbH, CC BY-NC-SA 4.0, contains modified Copernicus Sentinel data 2024. Weather and place search by Open-Meteo, CC BY 4.0. Earthquakes by USGS. Warnings by SACHET, NDMA. Headlines through GDELT and the publishers' own feeds. SigLIP 2 by Google, Apache 2.0 licence. The photo check learned from <a href="https://crisisnlp.qcri.org/medic/">MEDIC</a> (Alam and others, 2022, Qatar Computing Research Institute, CC BY-NC-SA 4.0), <a href="https://data.mendeley.com/datasets/hxrry6krs7">wall crack photos</a> and <a href="https://data.mendeley.com/datasets/5y9wdsg2zt">concrete crack images</a> (Özgenel) on Mendeley Data, CC BY 4.0, and Wikimedia Commons. Because of MEDIC's licence, the trained check may not be used to make money. three.js, transformers.js, Leaflet. Typefaces: Anek by Ek Type.</p>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+<div><p><b>Avlokan</b></p><p>A student project by Shreyansh Nandan Shukla, VIT Bhopal. It isn't a government service. Follow your district administration first.</p>
+<p><a href="https://github.com/shreyanshnshukla/avlokan">Code on GitHub</a></p></div>
+<dl><dt><a href="tel:112">112</a></dt><dd>Any emergency</dd><dt><a href="tel:1070">1070</a></dt><dd>State disaster control room</dd><dt><a href="tel:1077">1077</a></dt><dd>District disaster control room</dd></dl>
+<div><p>Satellite pictures: contains modified Copernicus Sentinel data. Any-place picture: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH. Weather: <a href="https://open-meteo.com">Open-Meteo</a>.</p></div>
+</div></footer>
+<script type="module" src="js/common.js"></script>
+</body>
+</html>

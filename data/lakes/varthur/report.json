@@ -1,0 +1,27 @@
+{
+  "aoi": "varthur",
+  "name": "Varthur Lake",
+  "bbox": [
+    77.72759,
+    12.93698,
+    77.74995,
+    12.95934
+  ],
+  "bbox_verified": true,
+  "index": "mndwi",
+  "method": "lake",
+  "lake_boundary_source": "provided (JRC Global Surface Water, occurrence >= 5%)",
+  "lake_boundary_ha": 104.13,
+  "scenes_total": 263,
+  "scenes_usable": 193,
+  "scenes_outliers_removed": 0,
+  "first_date": "2017-01-24",
+  "last_date": "2026-12-28",
+  "trends_per_year": {
+    "open_water_post_monsoon_ha": 1.95,
+    "open_water_pre_monsoon_low_ha": 2.62,
+    "lake_extent_post_monsoon_ha": -0.06,
+    "vegetated_share_post_monsoon": -0.0198
+  },
+  "before_after_dates": null
+}
